@@ -4,7 +4,7 @@ Tags: woocommerce, webhooks, hmac, action scheduler, debugging
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ WooCommerce webhook failure monitor, Slack/Email alert guard, live paused hook i
 2. Open **Tools -> Webhook Sentinel** inside `wp-admin`.
 
 == Changelog ==
+
+= 2.2.0 =
+* Added WP-Admin mobile & tablet responsiveness (`<= 782px`) for HMAC signer/verifier panels and failure ring tables.
 
 = 2.1.0 =
 * Added live signed test webhook HTTP POST dispatcher directly inside the HMAC Workbench.

@@ -3,7 +3,7 @@
  * Plugin Name:       Webhook Sentinel for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Monitors WooCommerce Action Scheduler webhook deliveries inside a non-autoloaded ring buffer, dispatches Email & Slack/Discord alerts after consecutive failures, lists live WooCommerce webhook states, and includes a built-in HMAC-SHA256 signature signer & verifier workbench.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * WC requires at least: 7.0
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_WH_GUARD_VERSION', '2.1.0' );
+define( 'EOSITE_WH_GUARD_VERSION', '2.2.0' );
 define( 'WSENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_WH_GUARD_LOG_OPT', 'eosite_wh_guard_ring_log' );
 define( 'EOSITE_WH_GUARD_SETTINGS_OPT', 'eosite_wh_guard_settings' );
