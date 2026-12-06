@@ -1,19 +1,19 @@
 <?php
 /**
- * Plugin Name:       EOSITE WooCommerce Webhook HMAC & Retry Guard
+ * Plugin Name:       Webhook Sentinel for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Monitors WooCommerce Action Scheduler webhook failures in a bounded zero-bloat ring buffer, alerts store admins via Email & Slack/Discord webhooks after consecutive failures, declares HPOS & Cart/Checkout Blocks compatibility, and adds local HMAC-SHA256 verification + WP-CLI diagnostics.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Tested up to:      6.7
  * Requires PHP:      7.4
  * WC requires at least: 7.0
  * WC tested up to:   9.5
- * Author:            Abdullah Al Shoyeb (EOSITE)
+ * Author:            Abdullah Al Shoyeb
  * Author URI:        https://eosite.com/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       eosite-wc-webhook-hmac-guard
+ * Text Domain:       webhook-sentinel-for-woocommerce
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,7 +48,7 @@ function eosite_wh_guard_action_links( $links ) {
 		sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( admin_url( 'tools.php?page=eosite-wc-webhook-guard' ) ),
-			esc_html__( 'Webhook Guard', 'eosite-wc-webhook-hmac-guard' )
+			esc_html__( 'Webhook Guard', 'webhook-sentinel-for-woocommerce' )
 		)
 	);
 	return $links;
@@ -129,7 +129,7 @@ function eosite_wh_guard_record_delivery( $http_args, $response, $duration, $arg
 		$site    = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
 		$subject = sprintf( '[%s] WooCommerce Webhook Alert (%d consecutive failures)', $site, $streak );
 		$body    = sprintf(
-			"Webhook ID: %d\nStatus: %s\nConsecutive Failures: %d\n\nInspect recent events in WordPress -> Tools -> WC Webhook Guard, or validate signatures at https://eosite.com/tools/wc-webhook-inspector/.",
+			"Webhook ID: %d\nStatus: %s\nConsecutive Failures: %d\n\nInspect recent events in WordPress -> Tools -> Webhook Sentinel, or validate signatures at https://eosite.com/tools/wc-webhook-inspector/.",
 			(int) $webhook_id,
 			$msg,
 			$streak
@@ -159,12 +159,12 @@ function eosite_wh_guard_record_delivery( $http_args, $response, $duration, $arg
 add_action( 'woocommerce_webhook_delivery', 'eosite_wh_guard_record_delivery', 10, 5 );
 
 /**
- * Register Tools -> WC Webhook Guard admin screen.
+ * Register Tools -> Webhook Sentinel admin screen.
  */
 function eosite_wh_guard_admin_menu() {
 	add_management_page(
-		__( 'WC Webhook Guard', 'eosite-wc-webhook-hmac-guard' ),
-		__( 'WC Webhook Guard', 'eosite-wc-webhook-hmac-guard' ),
+		__( 'Webhook Sentinel', 'webhook-sentinel-for-woocommerce' ),
+		__( 'Webhook Sentinel', 'webhook-sentinel-for-woocommerce' ),
 		'manage_options',
 		'eosite-wc-webhook-guard',
 		'eosite_wh_guard_render_admin_page'
@@ -173,7 +173,7 @@ function eosite_wh_guard_admin_menu() {
 add_action( 'admin_menu', 'eosite_wh_guard_admin_menu' );
 
 /**
- * Render Tools -> WC Webhook Guard dashboard.
+ * Render Tools -> Webhook Sentinel dashboard.
  */
 function eosite_wh_guard_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -194,13 +194,13 @@ function eosite_wh_guard_render_admin_page() {
 			),
 			false
 		);
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Webhook guard settings saved.', 'eosite-wc-webhook-hmac-guard' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Webhook guard settings saved.', 'webhook-sentinel-for-woocommerce' ) . '</p></div>';
 	}
 
 	if ( isset( $_POST['eosite_wh_clear_log'] ) && check_admin_referer( 'eosite_wh_guard_clear' ) ) {
 		update_option( EOSITE_WH_GUARD_LOG_OPT, array(), false );
 		update_option( EOSITE_WH_GUARD_STREAK_OPT, 0, false );
-		echo '<div class="notice notice-info is-dismissible"><p>' . esc_html__( 'Failure ring buffer cleared.', 'eosite-wc-webhook-hmac-guard' ) . '</p></div>';
+		echo '<div class="notice notice-info is-dismissible"><p>' . esc_html__( 'Failure ring buffer cleared.', 'webhook-sentinel-for-woocommerce' ) . '</p></div>';
 	}
 
 	$settings = eosite_wh_guard_get_settings();
@@ -218,69 +218,69 @@ function eosite_wh_guard_render_admin_page() {
 	}
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'EOSITE WooCommerce Webhook HMAC & Retry Guard', 'eosite-wc-webhook-hmac-guard' ); ?></h1>
+		<h1><?php esc_html_e( 'Webhook Sentinel for WooCommerce', 'webhook-sentinel-for-woocommerce' ); ?></h1>
 		<p>
-			<?php esc_html_e( 'Zero-bloat monitor for WooCommerce webhook deliveries, HPOS compatibility, and HMAC-SHA256 verification.', 'eosite-wc-webhook-hmac-guard' ); ?>
-			<a href="https://eosite.com/tools/wc-webhook-inspector/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Live Webhook Inspector ->', 'eosite-wc-webhook-hmac-guard' ); ?></a> |
-			<a href="https://eosite.com/wordpress-api-webhook-development/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Custom API Engineering', 'eosite-wc-webhook-hmac-guard' ); ?></a>
+			<?php esc_html_e( 'Zero-bloat monitor for WooCommerce webhook deliveries, HPOS compatibility, and HMAC-SHA256 verification.', 'webhook-sentinel-for-woocommerce' ); ?>
+			<a href="https://eosite.com/tools/wc-webhook-inspector/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Live Webhook Inspector ->', 'webhook-sentinel-for-woocommerce' ); ?></a> |
+			<a href="https://eosite.com/wordpress-api-webhook-development/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Custom API Engineering', 'webhook-sentinel-for-woocommerce' ); ?></a>
 		</p>
 
 		<div class="card" style="max-width:820px;padding:16px 20px;margin-bottom:20px;">
-			<h2><?php esc_html_e( 'Alert & Ring Buffer Settings', 'eosite-wc-webhook-hmac-guard' ); ?></h2>
-			<p><strong><?php esc_html_e( 'Current Consecutive Failure Streak:', 'eosite-wc-webhook-hmac-guard' ); ?></strong> <?php echo esc_html( (string) $streak ); ?></p>
+			<h2><?php esc_html_e( 'Alert & Ring Buffer Settings', 'webhook-sentinel-for-woocommerce' ); ?></h2>
+			<p><strong><?php esc_html_e( 'Current Consecutive Failure Streak:', 'webhook-sentinel-for-woocommerce' ); ?></strong> <?php echo esc_html( (string) $streak ); ?></p>
 			<form method="post" action="">
 				<?php wp_nonce_field( 'eosite_wh_guard_save' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="alert_threshold"><?php esc_html_e( 'Failure Streak Threshold', 'eosite-wc-webhook-hmac-guard' ); ?></label></th>
+						<th scope="row"><label for="alert_threshold"><?php esc_html_e( 'Failure Streak Threshold', 'webhook-sentinel-for-woocommerce' ); ?></label></th>
 						<td><input type="number" id="alert_threshold" name="alert_threshold" min="1" max="20" value="<?php echo esc_attr( (string) $settings['alert_threshold'] ); ?>"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="alert_email"><?php esc_html_e( 'Alert Recipient Email', 'eosite-wc-webhook-hmac-guard' ); ?></label></th>
+						<th scope="row"><label for="alert_email"><?php esc_html_e( 'Alert Recipient Email', 'webhook-sentinel-for-woocommerce' ); ?></label></th>
 						<td><input type="email" id="alert_email" name="alert_email" class="regular-text" value="<?php echo esc_attr( (string) $settings['alert_email'] ); ?>"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="slack_webhook"><?php esc_html_e( 'Slack / Discord Alert Webhook URL (Optional)', 'eosite-wc-webhook-hmac-guard' ); ?></label></th>
+						<th scope="row"><label for="slack_webhook"><?php esc_html_e( 'Slack / Discord Alert Webhook URL (Optional)', 'webhook-sentinel-for-woocommerce' ); ?></label></th>
 						<td><input type="url" id="slack_webhook" name="slack_webhook" class="regular-text" placeholder="https://hooks.slack.com/services/..." value="<?php echo esc_attr( (string) $settings['slack_webhook'] ); ?>"></td>
 					</tr>
 				</table>
-				<button type="submit" name="eosite_wh_save_settings" class="button button-primary"><?php esc_html_e( 'Save Guard Settings', 'eosite-wc-webhook-hmac-guard' ); ?></button>
+				<button type="submit" name="eosite_wh_save_settings" class="button button-primary"><?php esc_html_e( 'Save Guard Settings', 'webhook-sentinel-for-woocommerce' ); ?></button>
 			</form>
 		</div>
 
 		<div class="card" style="max-width:820px;padding:16px 20px;margin-bottom:20px;">
-			<h2><?php esc_html_e( 'Local HMAC-SHA256 Test Vector Generator', 'eosite-wc-webhook-hmac-guard' ); ?></h2>
+			<h2><?php esc_html_e( 'Local HMAC-SHA256 Test Vector Generator', 'webhook-sentinel-for-woocommerce' ); ?></h2>
 			<form method="post" action="">
 				<?php wp_nonce_field( 'eosite_wh_guard_hmac' ); ?>
-				<p><label for="test_secret"><strong><?php esc_html_e( 'Webhook Secret', 'eosite-wc-webhook-hmac-guard' ); ?></strong></label><br>
+				<p><label for="test_secret"><strong><?php esc_html_e( 'Webhook Secret', 'webhook-sentinel-for-woocommerce' ); ?></strong></label><br>
 				<input type="text" id="test_secret" name="test_secret" class="regular-text" value="demo_secret_key"></p>
-				<p><label for="test_payload"><strong><?php esc_html_e( 'Raw JSON Payload', 'eosite-wc-webhook-hmac-guard' ); ?></strong></label><br>
+				<p><label for="test_payload"><strong><?php esc_html_e( 'Raw JSON Payload', 'webhook-sentinel-for-woocommerce' ); ?></strong></label><br>
 				<textarea id="test_payload" name="test_payload" rows="4" class="large-text code">{"id":1001,"status":"processing","total":"149.00"}</textarea></p>
-				<button type="submit" name="eosite_wh_test_hmac" class="button button-secondary"><?php esc_html_e( 'Compute X-WC-Webhook-Signature', 'eosite-wc-webhook-hmac-guard' ); ?></button>
+				<button type="submit" name="eosite_wh_test_hmac" class="button button-secondary"><?php esc_html_e( 'Compute X-WC-Webhook-Signature', 'webhook-sentinel-for-woocommerce' ); ?></button>
 			</form>
 			<?php if ( '' !== $hmac_out ) : ?>
 				<p style="margin-top:12px;"><code>X-WC-Webhook-Signature: <?php echo esc_html( $hmac_out ); ?></code></p>
 			<?php endif; ?>
 		</div>
 
-		<h2><?php esc_html_e( 'Recent Webhook Delivery Failures (Max 50 Entries, Non-Autoloaded)', 'eosite-wc-webhook-hmac-guard' ); ?></h2>
+		<h2><?php esc_html_e( 'Recent Webhook Delivery Failures (Max 50 Entries, Non-Autoloaded)', 'webhook-sentinel-for-woocommerce' ); ?></h2>
 		<form method="post" action="" style="margin-bottom:10px;">
 			<?php wp_nonce_field( 'eosite_wh_guard_clear' ); ?>
-			<button type="submit" name="eosite_wh_clear_log" class="button"><?php esc_html_e( 'Clear Failure Log', 'eosite-wc-webhook-hmac-guard' ); ?></button>
+			<button type="submit" name="eosite_wh_clear_log" class="button"><?php esc_html_e( 'Clear Failure Log', 'webhook-sentinel-for-woocommerce' ); ?></button>
 		</form>
 		<table class="widefat striped" style="max-width:960px;">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( 'Timestamp', 'eosite-wc-webhook-hmac-guard' ); ?></th>
-					<th><?php esc_html_e( 'Webhook ID', 'eosite-wc-webhook-hmac-guard' ); ?></th>
-					<th><?php esc_html_e( 'Resource ID', 'eosite-wc-webhook-hmac-guard' ); ?></th>
-					<th><?php esc_html_e( 'HTTP Code', 'eosite-wc-webhook-hmac-guard' ); ?></th>
-					<th><?php esc_html_e( 'Detail', 'eosite-wc-webhook-hmac-guard' ); ?></th>
+					<th><?php esc_html_e( 'Timestamp', 'webhook-sentinel-for-woocommerce' ); ?></th>
+					<th><?php esc_html_e( 'Webhook ID', 'webhook-sentinel-for-woocommerce' ); ?></th>
+					<th><?php esc_html_e( 'Resource ID', 'webhook-sentinel-for-woocommerce' ); ?></th>
+					<th><?php esc_html_e( 'HTTP Code', 'webhook-sentinel-for-woocommerce' ); ?></th>
+					<th><?php esc_html_e( 'Detail', 'webhook-sentinel-for-woocommerce' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php if ( empty( $log ) ) : ?>
-					<tr><td colspan="5"><?php esc_html_e( 'No webhook delivery failures recorded cleanly.', 'eosite-wc-webhook-hmac-guard' ); ?></td></tr>
+					<tr><td colspan="5"><?php esc_html_e( 'No webhook delivery failures recorded cleanly.', 'webhook-sentinel-for-woocommerce' ); ?></td></tr>
 				<?php else : ?>
 					<?php foreach ( $log as $row ) : ?>
 						<tr>
@@ -319,3 +319,4 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		}
 	);
 }
+

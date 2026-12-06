@@ -1,10 +1,10 @@
-=== EOSITE WooCommerce Webhook HMAC & Retry Guard ===
-Contributors: shoyebjhd
+=== Webhook Sentinel for WooCommerce ===
+Contributors: abdullahalshoyeb
 Tags: woocommerce, webhooks, hmac, action-scheduler, hpos
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Zero-bloat monitor for WooCommerce Action Scheduler webhook failures, Email & Sl
 
 == Description ==
 
-**EOSITE WooCommerce Webhook HMAC & Retry Guard** prevents silent order and CRM/ERP webhook dropouts without adding frontend overhead or `wp_options` autoload bloat.
+**Webhook Sentinel for WooCommerce** prevents silent order and CRM/ERP webhook dropouts without adding frontend overhead or `wp_options` autoload bloat.
 
 = Key Features =
 
@@ -37,8 +37,12 @@ Yes, both `custom_order_tables` and `cart_checkout_blocks` compatibility are dec
 
 == Changelog ==
 
+= 1.1.1 =
+* WordPress.org branding & Plugin Check compliance update.
+
 = 1.1.0 =
 * Added optional Slack/Discord webhook failure alerts, `cart_checkout_blocks` declaration, Plugins list action link, full i18n escaping, and WordPress.org Plugin Check hardening.
 
 = 1.0.0 =
 * Initial release with bounded failure log, streak email alerts, HPOS compatibility, HMAC tester, and WP-CLI support.
+
