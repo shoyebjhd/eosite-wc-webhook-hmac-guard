@@ -1,18 +1,25 @@
 === Webhook Sentinel for WooCommerce ===
 Contributors: abdullahalshoyeb
-Tags: woocommerce, webhooks, hmac, action scheduler, monitoring
+Tags: woocommerce, webhooks, hmac, action scheduler, debugging
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WooCommerce webhook failure ring buffer, Slack/Email alert guard, live hook status table & HMAC-SHA256 signature signer/verifier.
+WooCommerce webhook failure monitor, Slack/Email alert guard, live paused hook inventory & interactive HMAC-SHA256 signature signer and test runner.
 
 == Description ==
 
-**Webhook Sentinel for WooCommerce** captures webhook delivery failures cleanly, alerts store admins on consecutive outages, monitors registered hooks, and lets engineers compute/verify `X-WC-Webhook-Signature` HMAC headers locally.
+**Webhook Sentinel for WooCommerce** captures webhook delivery errors inside a compact, non-autoloaded ring buffer, alerts engineers before WooCommerce silently pauses broken webhooks, lists registered hook statuses, and includes an interactive `X-WC-Webhook-Signature` HMAC-SHA256 workbench with live endpoint test dispatch.
+
+### Key Features
+
+* **Bounded Failure Ring Buffer & Alert Threshold:** Logs up to 50 recent HTTP/transport webhook failures without bloating `wp_options` and fires Email/Slack/Discord alerts after consecutive failures.
+* **Interactive HMAC-SHA256 Signer, Verifier & Live Dispatcher:** Compute valid WooCommerce base64 HMAC signatures locally, compare incoming headers against shared secrets, or dispatch a signed test JSON POST straight to any endpoint URL.
+* **Registered WooCommerce Webhooks Inventory:** Inspect live `active` vs `paused` / `disabled` webhook states and accumulated failure counts in one screen.
+* **HPOS, Blocks & WP-CLI Ready:** Cleanly compatible with High-Performance Order Storage (`custom_order_tables`) and includes `wp eosite-webhook` CLI diagnostics.
 
 == Installation ==
 
@@ -21,6 +28,8 @@ WooCommerce webhook failure ring buffer, Slack/Email alert guard, live hook stat
 
 == Changelog ==
 
+= 2.1.0 =
+* Added live signed test webhook HTTP POST dispatcher directly inside the HMAC Workbench.
+
 = 2.0.0 =
 * Visual Studio dashboard with Delivery Health KPI, registered WooCommerce webhooks inventory, live HMAC signature verification comparator, and clean admin assets.
-* Fixed header compliance and WordPress 7.1 compatibility.

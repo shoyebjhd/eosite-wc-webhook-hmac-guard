@@ -3,7 +3,7 @@
  * Plugin Name:       Webhook Sentinel for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Monitors WooCommerce Action Scheduler webhook deliveries inside a non-autoloaded ring buffer, dispatches Email & Slack/Discord alerts after consecutive failures, lists live WooCommerce webhook states, and includes a built-in HMAC-SHA256 signature signer & verifier workbench.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * WC requires at least: 7.0
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_WH_GUARD_VERSION', '2.0.0' );
+define( 'EOSITE_WH_GUARD_VERSION', '2.1.0' );
 define( 'WSENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_WH_GUARD_LOG_OPT', 'eosite_wh_guard_ring_log' );
 define( 'EOSITE_WH_GUARD_SETTINGS_OPT', 'eosite_wh_guard_settings' );
@@ -202,6 +202,23 @@ function eosite_wh_guard_render_admin_page() {
 		if ( '' !== $expected_sig ) {
 			$sig_match = hash_equals( $hmac_out, $expected_sig ) ? 'MATCH' : 'MISMATCH';
 		}
+		$probe_endpoint = isset( $_POST['test_target_url'] ) ? esc_url_raw( wp_unslash( $_POST['test_target_url'] ) ) : '';
+		if ( '' !== $probe_endpoint ) {
+			$wh_rsp = wp_remote_post(
+				$probe_endpoint,
+				array(
+					'timeout' => 5,
+					'headers' => array(
+						'Content-Type'           => 'application/json',
+						'X-WC-Webhook-Signature' => $hmac_out,
+					),
+					'body'    => $test_payload,
+				)
+			);
+			$wh_code    = is_wp_error( $wh_rsp ) ? $wh_rsp->get_error_message() : (string) wp_remote_retrieve_response_code( $wh_rsp );
+			/* translators: %s: HTTP status code or error message from test webhook endpoint. */
+			$notice_msg = sprintf( __( 'Test webhook dispatched -> Response: %s', 'webhook-sentinel-for-woocommerce' ), $wh_code );
+		}
 	}
 
 	$settings = eosite_wh_guard_get_settings();
@@ -277,7 +294,9 @@ function eosite_wh_guard_render_admin_page() {
 					<textarea id="test_payload" name="test_payload" rows="4" class="large-text code">{"id":1001,"status":"processing","total":"149.00"}</textarea></p>
 					<p><label for="verify_sig"><strong><?php esc_html_e( 'Compare Incoming X-WC-Webhook-Signature (Optional)', 'webhook-sentinel-for-woocommerce' ); ?></strong></label><br>
 					<input type="text" id="verify_sig" name="verify_sig" class="regular-text" placeholder="Base64 HMAC signature to verify..."></p>
-					<button type="submit" name="eosite_wh_test_hmac" class="ws-btn ws-btn-primary"><?php esc_html_e( 'Compute & Verify Signature', 'webhook-sentinel-for-woocommerce' ); ?></button>
+					<p><label for="test_target_url"><strong><?php esc_html_e( 'Optional Live Endpoint URL (Dispatches Signed Test POST)', 'webhook-sentinel-for-woocommerce' ); ?></strong></label><br>
+					<input type="url" id="test_target_url" name="test_target_url" class="regular-text" placeholder="https://hooks.example.com/wc-order"></p>
+					<button type="submit" name="eosite_wh_test_hmac" class="ws-btn ws-btn-primary"><?php esc_html_e( 'Compute, Verify or Dispatch Test', 'webhook-sentinel-for-woocommerce' ); ?></button>
 				</form>
 				<?php if ( '' !== $hmac_out ) : ?>
 					<div class="ws-sig-box">
