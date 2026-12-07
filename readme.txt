@@ -4,7 +4,7 @@ Tags: woocommerce, webhooks, hmac, action scheduler, debugging
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ WooCommerce webhook failure monitor, Slack/Email alert guard, live paused hook i
 2. Open **Tools -> Webhook Sentinel** inside `wp-admin`.
 
 == Changelog ==
+
+= 2.3.1 =
+* Enforced wp_safe_remote_post with wp_http_validate_url on test webhook dispatch and added i18n translator comments.
 
 = 2.3.0 =
 * Added 1-click Re-Enable Paused Webhooks recovery action directly inside WP-Admin Studio header.

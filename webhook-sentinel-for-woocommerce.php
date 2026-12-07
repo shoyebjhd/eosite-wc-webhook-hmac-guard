@@ -3,7 +3,7 @@
  * Plugin Name:       Webhook Sentinel for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Monitors WooCommerce Action Scheduler webhook deliveries inside a non-autoloaded ring buffer, dispatches Email & Slack/Discord alerts after consecutive failures, lists live WooCommerce webhook states, and includes a built-in HMAC-SHA256 signature signer & verifier workbench.
- * Version:           2.3.0
+ * Version:           2.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * WC requires at least: 7.0
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_WH_GUARD_VERSION', '2.3.0' );
+define( 'EOSITE_WH_GUARD_VERSION', '2.3.1' );
 define( 'WSENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_WH_GUARD_LOG_OPT', 'eosite_wh_guard_ring_log' );
 define( 'EOSITE_WH_GUARD_SETTINGS_OPT', 'eosite_wh_guard_settings' );
@@ -216,17 +216,19 @@ function eosite_wh_guard_render_admin_page() {
 		}
 		$probe_endpoint = isset( $_POST['test_target_url'] ) ? esc_url_raw( wp_unslash( $_POST['test_target_url'] ) ) : '';
 		if ( '' !== $probe_endpoint ) {
-			$wh_rsp = wp_remote_post(
-				$probe_endpoint,
-				array(
-					'timeout' => 5,
-					'headers' => array(
-						'Content-Type'           => 'application/json',
-						'X-WC-Webhook-Signature' => $hmac_out,
-					),
-					'body'    => $test_payload,
+			$wh_rsp = wp_http_validate_url( $probe_endpoint )
+				? wp_safe_remote_post(
+					$probe_endpoint,
+					array(
+						'timeout' => 5,
+						'headers' => array(
+							'Content-Type'           => 'application/json',
+							'X-WC-Webhook-Signature' => $hmac_out,
+						),
+						'body'    => $test_payload,
+					)
 				)
-			);
+				: new WP_Error( 'invalid_url', __( 'Blocked disallowed target webhook URL.', 'webhook-sentinel-for-woocommerce' ) );
 			$wh_code    = is_wp_error( $wh_rsp ) ? $wh_rsp->get_error_message() : (string) wp_remote_retrieve_response_code( $wh_rsp );
 			/* translators: %s: HTTP status code or error message from test webhook endpoint. */
 			$notice_msg = sprintf( __( 'Test webhook dispatched -> Response: %s', 'webhook-sentinel-for-woocommerce' ), $wh_code );
@@ -285,6 +287,7 @@ function eosite_wh_guard_render_admin_page() {
 			<div class="ws-card">
 				<div class="ws-kpi-lbl"><?php esc_html_e( 'Failure Streak', 'webhook-sentinel-for-woocommerce' ); ?></div>
 				<div class="ws-kpi-val"><?php echo esc_html( (string) $streak ); ?></div>
+				/* translators: %d: Number of consecutive failed webhooks before alert dispatch. */
 				<div class="ws-kpi-sub"><?php echo esc_html( sprintf( __( 'Alert triggers at >= %d', 'webhook-sentinel-for-woocommerce' ), (int) $settings['alert_threshold'] ) ); ?></div>
 			</div>
 			<div class="ws-card">
