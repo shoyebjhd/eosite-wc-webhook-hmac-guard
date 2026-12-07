@@ -3,7 +3,7 @@
  * Plugin Name:       Webhook Sentinel for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Monitors WooCommerce Action Scheduler webhook deliveries inside a non-autoloaded ring buffer, dispatches Email & Slack/Discord alerts after consecutive failures, lists live WooCommerce webhook states, and includes a built-in HMAC-SHA256 signature signer & verifier workbench.
- * Version:           2.2.0
+ * Version:           2.3.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * WC requires at least: 7.0
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_WH_GUARD_VERSION', '2.2.0' );
+define( 'EOSITE_WH_GUARD_VERSION', '2.3.0' );
 define( 'WSENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_WH_GUARD_LOG_OPT', 'eosite_wh_guard_ring_log' );
 define( 'EOSITE_WH_GUARD_SETTINGS_OPT', 'eosite_wh_guard_settings' );
@@ -192,6 +192,18 @@ function eosite_wh_guard_render_admin_page() {
 		$notice_msg = __( 'Failure ring buffer cleared.', 'webhook-sentinel-for-woocommerce' );
 	}
 
+	if ( isset( $_POST['eosite_wh_reenable_hooks'] ) && check_admin_referer( 'eosite_wh_guard_reenable' ) ) {
+		global $wpdb;
+		$wh_tbl = $wpdb->prefix . 'wc_webhooks';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wh_tbl ) ) === $wh_tbl ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$updated_hooks = (int) $wpdb->query( "UPDATE {$wh_tbl} SET status = 'active', failure_count = 0 WHERE status IN ('paused','disabled')" );
+			/* translators: %d: count of WooCommerce webhooks restored to active state. */
+			$notice_msg    = sprintf( __( 'Restored %d paused/disabled webhook(s) to active status.', 'webhook-sentinel-for-woocommerce' ), $updated_hooks );
+		}
+	}
+
 	$hmac_out  = '';
 	$sig_match = '';
 	if ( isset( $_POST['eosite_wh_test_hmac'] ) && check_admin_referer( 'eosite_wh_guard_hmac' ) ) {
@@ -252,7 +264,11 @@ function eosite_wh_guard_render_admin_page() {
 				<h1><?php esc_html_e( 'Webhook Sentinel Studio', 'webhook-sentinel-for-woocommerce' ); ?></h1>
 				<p><?php esc_html_e( 'Track failing WooCommerce webhooks cleanly without database bloat, inspect paused webhooks, verify HMAC-SHA256 signatures & trigger Email/Slack alerts.', 'webhook-sentinel-for-woocommerce' ); ?></p>
 			</div>
-			<div class="ws-hero-actions">
+			<div class="ws-hero-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+				<form method="post" action="">
+					<?php wp_nonce_field( 'eosite_wh_guard_reenable' ); ?>
+					<button type="submit" name="eosite_wh_reenable_hooks" class="ws-btn ws-btn-primary"><?php esc_html_e( 'Re-Enable Paused Webhooks', 'webhook-sentinel-for-woocommerce' ); ?></button>
+				</form>
 				<form method="post" action="">
 					<?php wp_nonce_field( 'eosite_wh_guard_clear' ); ?>
 					<button type="submit" name="eosite_wh_clear_log" class="ws-btn ws-btn-ghost"><?php esc_html_e( 'Reset Streak & Clear Log', 'webhook-sentinel-for-woocommerce' ); ?></button>
