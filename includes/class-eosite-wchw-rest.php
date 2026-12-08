@@ -90,6 +90,26 @@ class Eosite_Wchw_Rest {
 				'permission_callback' => array( __CLASS__, 'can_manage' ),
 			)
 		);
+
+		register_rest_route(
+			'eosite-wchw/v1',
+			'/export-settings',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'export_settings' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
+
+		register_rest_route(
+			'eosite-wchw/v1',
+			'/import-settings',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'import_settings' ),
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+			)
+		);
 	}
 
 	/**
@@ -100,10 +120,11 @@ class Eosite_Wchw_Rest {
 	public static function get_state() {
 		return rest_ensure_response(
 			array(
-				'settings' => Eosite_Wchw_Monitor::get_settings(),
-				'kpis'     => Eosite_Wchw_Monitor::get_kpis(),
-				'webhooks' => Eosite_Wchw_Monitor::list_webhooks(),
-				'log'      => get_option( EOSITE_WCHW_OPT_LOG, array() ),
+				'settings'  => Eosite_Wchw_Monitor::get_settings(),
+				'kpis'      => Eosite_Wchw_Monitor::get_kpis(),
+				'analytics' => Eosite_Wchw_Monitor::get_analytics_summary(),
+				'webhooks'  => Eosite_Wchw_Monitor::list_webhooks(),
+				'log'       => get_option( EOSITE_WCHW_OPT_LOG, array() ),
 			)
 		);
 	}
@@ -119,7 +140,8 @@ class Eosite_Wchw_Rest {
 		if ( ! is_array( $params ) ) {
 			$params = $request->get_params();
 		}
-		$clean = Eosite_Wchw_Monitor::sanitize_settings( is_array( $params ) ? $params : array() );
+		$existing = Eosite_Wchw_Monitor::get_settings();
+		$clean    = Eosite_Wchw_Monitor::sanitize_settings( is_array( $params ) ? $params : array(), $existing );
 		update_option( EOSITE_WCHW_OPT_CFG, $clean, false );
 
 		return rest_ensure_response(
@@ -196,5 +218,46 @@ class Eosite_Wchw_Rest {
 	 */
 	public static function test_alert() {
 		return rest_ensure_response( Eosite_Wchw_Monitor::maybe_send_failure_alert( array(), true ) );
+	}
+
+	/**
+	 * GET /export-settings
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response
+	 */
+	public static function export_settings( WP_REST_Request $request ) {
+		$mask_param = $request->get_param( 'mask' );
+		$mask       = null === $mask_param ? true : ! in_array( strtolower( (string) $mask_param ), array( '0', 'false', 'no' ), true );
+		return rest_ensure_response( Eosite_Wchw_Monitor::export_blueprint( $mask ) );
+	}
+
+	/**
+	 * POST /import-settings
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function import_settings( WP_REST_Request $request ) {
+		$params = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			return new WP_Error( 'invalid_blueprint', __( 'Invalid JSON settings payload.', 'eosite-hookwatch-for-woocommerce' ), array( 'status' => 400 ) );
+		}
+
+		$raw_settings = isset( $params['settings'] ) && is_array( $params['settings'] ) ? $params['settings'] : $params;
+		if ( empty( $raw_settings ) || ! is_array( $raw_settings ) ) {
+			return new WP_Error( 'empty_blueprint', __( 'Payload contains no recognizable settings.', 'eosite-hookwatch-for-woocommerce' ), array( 'status' => 400 ) );
+		}
+
+		$existing = Eosite_Wchw_Monitor::get_settings();
+		$clean    = Eosite_Wchw_Monitor::sanitize_settings( $raw_settings, $existing );
+		update_option( EOSITE_WCHW_OPT_CFG, $clean, false );
+
+		return rest_ensure_response(
+			array(
+				'imported' => true,
+				'settings' => $clean,
+			)
+		);
 	}
 }

@@ -3,7 +3,7 @@
  * Plugin Name:       EOSITE HookWatch Monitor for WooCommerce
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Real-time WooCommerce webhook failure monitor with topic & URL delivery audit log, 1-click WC_Webhook re-enable & signed test replay, HMAC-SHA256 signature workbench, Site Health alerts, and Slack, Discord & email notifications.
- * Version:           2.5.0
+ * Version:           2.6.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_WCHW_VERSION', '2.5.0' );
+define( 'EOSITE_WCHW_VERSION', '2.6.0' );
 define( 'EOSITE_WCHW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EOSITE_WCHW_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_WCHW_BASENAME', plugin_basename( __FILE__ ) );

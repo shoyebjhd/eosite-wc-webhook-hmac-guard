@@ -4,7 +4,7 @@ Tags: woocommerce, webhooks, hmac, webhook monitor, integration
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,9 @@ By default, WooCommerce never emails or alerts store managers when a third-party
 
 ### Key Capabilities
 
-* **WP-Admin Dashboard Webhook Status Widget (New in 2.5.0):** View active vs. paused/disabled WooCommerce webhooks and recent delivery failure counts immediately on the WordPress Dashboard (`EOSITE HookWatch WC Status`).
+* **Per-Topic Failure Breakdown, p95 Latency & RFC 4180 CSV Export (New in 2.6.0):** Inspect per-topic failure rates and p95 latency across captured deliveries right inside the Studio and Dashboard widget, and download a formula-injection-safe RFC 4180 CSV delivery audit log (`admin_post_eosite_wchw_export_csv`).
+* **Settings JSON Export / Import (New in 2.6.0):** Export HookWatch alert configurations as JSON (with optional webhook secret masking) and import cleanly across stores without losing existing secrets.
+* **WP-Admin Dashboard Webhook Status Widget:** View active vs. paused/disabled WooCommerce webhooks, failure counts, and p95 delivery latency immediately on the WordPress Dashboard (`EOSITE HookWatch WC Status`).
 * **80-Entry Real-Time Webhook Delivery Ring Log:** Records recent `woocommerce_webhook_delivery` events including Webhook ID, Name, Topic (`order.created`, `product.updated`, `customer.created`), Delivery URL, HTTP status code, latency in ms, and error strings—bounded cleanly in a ring buffer so your database never bloats.
 * **1-Click `WC_Webhook` Reactivation & Signed Test Replay:** Reactivate paused or auto-disabled webhooks using WooCommerce's native `WC_Webhook` API (resetting failure counters cleanly to `0`), or click **Replay Signed Test** to dispatch a server-signed `X-WC-Webhook-Signature` ping to verify the downstream receiver is back online before re-enabling.
 * **Interactive HMAC-SHA256 Signature Workbench:** Compute exact WooCommerce `X-WC-Webhook-Signature` headers, verify incoming webhook signatures with timing-safe `hash_equals()`, or dispatch signed JSON test payloads via `wp_safe_remote_post()` + `wp_http_validate_url()`.
@@ -40,7 +42,7 @@ Audit, replay, or re-enable disabled WooCommerce webhooks directly from SSH:
 `wp eosite-wchw replay 12`
 `wp eosite-wchw reenable 12`
 
-Authenticated admin REST endpoints live under `eosite-wchw/v1` (`/reenable`, `/replay`, `/hmac-sign`, `/hmac-verify`, `/dispatch-test`, `/save-alerts`, `/test-alert`, `/clear-log`).
+Authenticated admin REST endpoints live under `eosite-wchw/v1` (`/settings`, `/reenable`, `/replay`, `/hmac`, `/test-alert`, `/export-settings`, `/import-settings`).
 
 == External services ==
 
@@ -91,6 +93,11 @@ Uninstalling removes all `eosite_wchw_*` options and cooldown transients cleanly
 
 == Changelog ==
 
+= 2.6.0 =
+* Added pure in-memory RFC 4180 CSV Delivery Log Export (`admin_post_eosite_wchw_export_csv`) with spreadsheet formula-injection neutralization (`'`).
+* Added per-topic failure breakdown and p95 delivery latency metrics to the Studio UI, Dashboard widget, REST `/settings`, and `wp eosite-wchw status`.
+* Added Settings JSON Export/Import (`GET /eosite-wchw/v1/export-settings` & `POST /eosite-wchw/v1/import-settings`) plus Studio UI with optional webhook masking.
+
 = 2.5.0 =
 * Added **EOSITE HookWatch WC Status** WP-Admin Dashboard Widget (`wp_dashboard_setup`) displaying active vs. paused webhook counts and recent delivery failures at a glance.
 * Expanded WordPress.org SEO documentation, WP-CLI reference, and FAQs; verified full WordPress 7.1 + PHP 8.3 Plugin Check compliance.
@@ -103,6 +110,9 @@ Uninstalling removes all `eosite_wchw_*` options and cooldown transients cleanly
 * Initial webhook delivery audit ring log, HMAC-SHA256 signature helper, and Site Health check.
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Adds RFC 4180 CSV delivery log export, per-topic failure breakdown & p95 latency analytics, plus JSON Settings Export/Import.
 
 = 2.5.0 =
 Adds the EOSITE HookWatch WC Status WP-Admin Dashboard Widget for instant visibility into paused WooCommerce webhooks plus full WordPress 7.1 compatibility.

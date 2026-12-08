@@ -20,8 +20,30 @@ class Eosite_Wchw_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'admin_post_eosite_wchw_export_csv', array( __CLASS__, 'handle_export_csv' ) );
 		add_action( 'wp_dashboard_setup', array( __CLASS__, 'register_dashboard_widget' ) );
 		add_filter( 'plugin_action_links_' . EOSITE_WCHW_BASENAME, array( __CLASS__, 'action_links' ) );
+	}
+
+	/**
+	 * Stream pure in-memory RFC 4180 CSV download of captured webhook deliveries.
+	 */
+	public static function handle_export_csv() {
+		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions to export delivery logs.', 'eosite-hookwatch-for-woocommerce' ), 403 );
+		}
+		check_admin_referer( 'eosite_wchw_export_csv' );
+
+		$csv      = Eosite_Wchw_Monitor::build_delivery_log_csv();
+		$filename = 'hookwatch-delivery-log-' . gmdate( 'Y-m-d' ) . '.csv';
+
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Cache-Control: no-store, private' );
+
+		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- RFC 4180 CSV download payload with formula-injection neutralization.
+		exit;
 	}
 
 	/**
@@ -42,11 +64,13 @@ class Eosite_Wchw_Admin {
 	 * Render Dashboard widget summary cleanly.
 	 */
 	public static function render_dashboard_widget() {
-		$kpis = Eosite_Wchw_Monitor::get_kpis();
-		$url  = admin_url( 'tools.php?page=eosite-hookwatch-for-woocommerce' );
+		$kpis      = Eosite_Wchw_Monitor::get_kpis();
+		$analytics = Eosite_Wchw_Monitor::get_analytics_summary();
+		$url       = admin_url( 'tools.php?page=eosite-hookwatch-for-woocommerce' );
 		echo '<p><strong>' . esc_html__( 'Active:', 'eosite-hookwatch-for-woocommerce' ) . '</strong> ' . absint( $kpis['active'] ) . '/' . absint( $kpis['total'] ) . ' &middot; ';
 		echo '<strong>' . esc_html__( 'Paused:', 'eosite-hookwatch-for-woocommerce' ) . '</strong> ' . absint( $kpis['paused'] ) . ' &middot; ';
-		echo '<strong>' . esc_html__( 'Logged Failures:', 'eosite-hookwatch-for-woocommerce' ) . '</strong> ' . absint( $kpis['failures'] ) . '</p>';
+		echo '<strong>' . esc_html__( 'Failures:', 'eosite-hookwatch-for-woocommerce' ) . '</strong> ' . absint( $kpis['failures'] ) . ' &middot; ';
+		echo '<strong>' . esc_html__( 'p95:', 'eosite-hookwatch-for-woocommerce' ) . '</strong> ' . absint( $analytics['p95_latency_ms'] ) . ' ms</p>';
 		echo '<p><a class="button button-secondary" href="' . esc_url( $url ) . '">' . esc_html__( 'Open HookWatch Studio', 'eosite-hookwatch-for-woocommerce' ) . '</a></p>';
 	}
 
@@ -100,6 +124,9 @@ class Eosite_Wchw_Admin {
 					'reactivated' => __( 'Webhook reactivated and failure counter reset.', 'eosite-hookwatch-for-woocommerce' ),
 					'match'       => __( 'VALID — Signature matches payload & secret.', 'eosite-hookwatch-for-woocommerce' ),
 					'mismatch'    => __( 'INVALID — Signature mismatch.', 'eosite-hookwatch-for-woocommerce' ),
+					'exported'    => __( 'Settings JSON blueprint exported.', 'eosite-hookwatch-for-woocommerce' ),
+					'imported'    => __( 'Settings JSON blueprint imported & applied.', 'eosite-hookwatch-for-woocommerce' ),
+					'invalidJson' => __( 'Please provide valid HookWatch blueprint JSON.', 'eosite-hookwatch-for-woocommerce' ),
 					'error'       => __( 'Request failed. Please retry.', 'eosite-hookwatch-for-woocommerce' ),
 				),
 			)
@@ -113,11 +140,13 @@ class Eosite_Wchw_Admin {
 		if ( ! current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$cfg   = Eosite_Wchw_Monitor::get_settings();
-		$kpis  = Eosite_Wchw_Monitor::get_kpis();
-		$hooks = Eosite_Wchw_Monitor::list_webhooks();
-		$log   = get_option( EOSITE_WCHW_OPT_LOG, array() );
-		$log   = is_array( $log ) ? $log : array();
+		$cfg       = Eosite_Wchw_Monitor::get_settings();
+		$kpis      = Eosite_Wchw_Monitor::get_kpis();
+		$analytics = Eosite_Wchw_Monitor::get_analytics_summary();
+		$hooks     = Eosite_Wchw_Monitor::list_webhooks();
+		$log       = get_option( EOSITE_WCHW_OPT_LOG, array() );
+		$log       = is_array( $log ) ? $log : array();
+		$csv_url   = wp_nonce_url( admin_url( 'admin-post.php?action=eosite_wchw_export_csv' ), 'eosite_wchw_export_csv' );
 
 		$has_alerts = ! empty( $cfg['alert_email'] ) || ! empty( $cfg['alert_webhook_url'] );
 		$sample_json = "{\n  \"id\": 1042,\n  \"status\": \"processing\",\n  \"total\": \"129.00\",\n  \"currency\": \"USD\"\n}";
@@ -195,9 +224,18 @@ class Eosite_Wchw_Admin {
 					</div>
 				</div>
 				<div class="eosite-wchw-card">
-					<div class="eosite-wchw-kpi-lbl"><?php esc_html_e( 'Alert Cooldown', 'eosite-hookwatch-for-woocommerce' ); ?></div>
-					<div class="eosite-wchw-kpi-val"><?php echo absint( $cfg['cooldown_minutes'] ); ?><span>m</span></div>
-					<div class="eosite-wchw-kpi-sub"><?php esc_html_e( 'Prevents outage alert storms', 'eosite-hookwatch-for-woocommerce' ); ?></div>
+					<div class="eosite-wchw-kpi-lbl"><?php esc_html_e( 'p95 Delivery Latency', 'eosite-hookwatch-for-woocommerce' ); ?></div>
+					<div class="eosite-wchw-kpi-val"><?php echo absint( $analytics['p95_latency_ms'] ); ?><span>ms</span></div>
+					<div class="eosite-wchw-kpi-sub">
+						<?php
+						printf(
+							/* translators: 1: avg latency ms, 2: alert cooldown minutes */
+							esc_html__( 'Avg: %1$dms · Cooldown: %2$dm', 'eosite-hookwatch-for-woocommerce' ),
+							absint( $analytics['avg_latency_ms'] ),
+							absint( $cfg['cooldown_minutes'] )
+						);
+						?>
+					</div>
 				</div>
 			</div>
 
@@ -263,9 +301,48 @@ class Eosite_Wchw_Admin {
 			</section>
 
 			<section class="eosite-wchw-tab-pane" data-pane="log">
+				<div class="eosite-wchw-panel eosite-wchw-panel-gap">
+					<div class="eosite-wchw-panel-head">
+						<h2><?php esc_html_e( 'Per-Topic Failure Breakdown & p95 Latency', 'eosite-hookwatch-for-woocommerce' ); ?></h2>
+					</div>
+					<div class="eosite-wchw-table-wrap">
+						<table class="eosite-wchw-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Topic', 'eosite-hookwatch-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'Deliveries', 'eosite-hookwatch-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'Failures', 'eosite-hookwatch-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'Failure Rate', 'eosite-hookwatch-for-woocommerce' ); ?></th>
+									<th><?php esc_html_e( 'p95 Latency', 'eosite-hookwatch-for-woocommerce' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php if ( empty( $analytics['topics'] ) ) : ?>
+									<tr><td colspan="5"><?php esc_html_e( 'No topic metrics available yet.', 'eosite-hookwatch-for-woocommerce' ); ?></td></tr>
+								<?php else : ?>
+									<?php foreach ( (array) $analytics['topics'] as $tp ) : ?>
+										<tr>
+											<td><code><?php echo esc_html( (string) $tp['topic'] ); ?></code></td>
+											<td><?php echo absint( $tp['total'] ); ?></td>
+											<td>
+												<span class="eosite-wchw-pill <?php echo (int) $tp['failures'] > 0 ? 'is-crit' : 'is-good'; ?>">
+													<?php echo absint( $tp['failures'] ); ?>
+												</span>
+											</td>
+											<td><?php echo esc_html( number_format( (float) $tp['failure_rate'], 1 ) . '%' ); ?></td>
+											<td><?php echo absint( $tp['p95_ms'] ); ?> ms</td>
+										</tr>
+									<?php endforeach; ?>
+								<?php endif; ?>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
 				<div class="eosite-wchw-panel">
 					<div class="eosite-wchw-panel-head">
 						<h2><?php esc_html_e( 'Recent Webhook Delivery Log (Last 80 Events)', 'eosite-hookwatch-for-woocommerce' ); ?></h2>
+						<a class="eosite-wchw-btn-sm" href="<?php echo esc_url( $csv_url ); ?>"><?php esc_html_e( 'Export CSV (RFC 4180)', 'eosite-hookwatch-for-woocommerce' ); ?></a>
 					</div>
 					<div class="eosite-wchw-table-wrap">
 						<table class="eosite-wchw-table">
@@ -369,6 +446,33 @@ class Eosite_Wchw_Admin {
 							<span><?php esc_html_e( 'Record successful HTTP 2xx deliveries in the 80-event ring log', 'eosite-hookwatch-for-woocommerce' ); ?></span>
 						</label>
 						<button type="button" class="eosite-wchw-btn eosite-wchw-btn-primary" id="eosite-wchw-save-btn"><?php esc_html_e( 'Save Alert Settings', 'eosite-hookwatch-for-woocommerce' ); ?></button>
+					</div>
+				</div>
+
+				<div class="eosite-wchw-panel eosite-wchw-panel-top">
+					<div class="eosite-wchw-panel-head">
+						<h2><?php esc_html_e( 'Settings JSON Export / Import', 'eosite-hookwatch-for-woocommerce' ); ?></h2>
+					</div>
+					<div class="eosite-wchw-two-col">
+						<div class="eosite-wchw-form">
+							<label class="eosite-wchw-inline-check">
+								<input type="checkbox" id="eosite-wchw-mask-export" checked="checked">
+								<span><?php esc_html_e( 'Mask Slack/Discord webhook URL on export (preserves existing secret on re-import)', 'eosite-hookwatch-for-woocommerce' ); ?></span>
+							</label>
+							<div>
+								<button type="button" class="eosite-wchw-btn eosite-wchw-btn-primary" id="eosite-wchw-export-btn"><?php esc_html_e( 'Export Settings JSON', 'eosite-hookwatch-for-woocommerce' ); ?></button>
+							</div>
+						</div>
+						<div class="eosite-wchw-form">
+							<label>
+								<span><?php esc_html_e( 'Load Blueprint JSON File or Paste JSON Below', 'eosite-hookwatch-for-woocommerce' ); ?></span>
+								<input type="file" id="eosite-wchw-import-file" accept=".json,application/json">
+							</label>
+							<textarea rows="4" id="eosite-wchw-import-json" placeholder='{"settings":{"cooldown_minutes":15,"alert_on_failure":true}}'></textarea>
+							<div>
+								<button type="button" class="eosite-wchw-btn eosite-wchw-btn-primary" id="eosite-wchw-import-btn"><?php esc_html_e( 'Import Settings JSON', 'eosite-hookwatch-for-woocommerce' ); ?></button>
+							</div>
+						</div>
 					</div>
 				</div>
 			</section>

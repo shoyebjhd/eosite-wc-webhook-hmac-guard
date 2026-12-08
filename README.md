@@ -3,19 +3,20 @@
 ![WordPress 6.2–7.1](https://img.shields.io/badge/WordPress-6.2%E2%80%937.1-21759b?style=flat-square)
 ![PHP 7.4–8.3](https://img.shields.io/badge/PHP-7.4%E2%80%938.3-777bb4?style=flat-square)
 ![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-10b981?style=flat-square)
-![Release v2.5.0](https://img.shields.io/badge/Release-v2.5.0-6366f1?style=flat-square)
+![Release v2.6.0](https://img.shields.io/badge/Release-v2.6.0-6366f1?style=flat-square)
 
-WooCommerce webhook failure monitor with Dashboard widget, delivery log, 1-click WC_Webhook reactivation, signed replay & HMAC-SHA256 workbench.
+WooCommerce webhook failure monitor with per-topic failure breakdown, p95 latency telemetry, RFC 4180 CSV export, signed replay & HMAC workbench.
 
-- **Direct WordPress Install ZIP (v2.5.0):** [eosite-hookwatch-for-woocommerce.zip](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-hookwatch-for-woocommerce.zip)
+- **Direct WordPress Install ZIP (v2.6.0):** [eosite-hookwatch-for-woocommerce.zip](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-hookwatch-for-woocommerce.zip)
+- **Try Live in Browser (WordPress Playground):** [Launch Interactive Demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/shoyebjhd/eosite-wc-webhook-hmac-guard/main/.wordpress-org/blueprints/blueprint.json)
 - **EOSITE Open-Source Hub & Companion Tools:** [https://eosite.com/open-source/#eosite-hookwatch-for-woocommerce](https://eosite.com/open-source/#eosite-hookwatch-for-woocommerce)
 - **Plugin Slug / Text Domain:** `eosite-hookwatch-for-woocommerce`
 - **Author:** [Abdullah Al Shoyeb](https://eosite.com/about/) (`@abdullahalshoyeb` / `@shoyebjhd`)
 
-## Highlights in v2.5.0
+## Highlights in v2.6.0
 
-- New in v2.5.0: **EOSITE HookWatch WC Status** WP-Admin Dashboard Widget showing active/paused webhooks and recent failures at a glance
-- 80-entry real-time webhook delivery ring log with topic, delivery URL, HTTP status, and latency
+- New in v2.6.0: **In-Memory RFC 4180 CSV Delivery Log Export** with spreadsheet formula neutralization, **Per-Topic Failure & p95 Latency Telemetry**, and **JSON Blueprint Export/Import**
+- **EOSITE HookWatch WC Status** WP-Admin Dashboard Widget + 80-event real-time webhook delivery ring log
 - 1-click `WC_Webhook` reactivation, server-signed Replay Test, HMAC-SHA256 workbench, and cooldown-protected Slack/Discord/email alerts
 - WordPress 7.1 + PHP 8.3 verified: 0 PCP errors, 0 warnings
 

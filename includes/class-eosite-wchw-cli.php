@@ -30,8 +30,9 @@ class Eosite_Wchw_Cli {
 	 *     wp eosite-wchw status
 	 */
 	public function status() {
-		$kpis = Eosite_Wchw_Monitor::get_kpis();
-		WP_CLI::log( sprintf( 'EOSITE HookWatch v%s | Total: %d | Active: %d | Paused/Disabled: %d | Logged Failures: %d', EOSITE_WCHW_VERSION, $kpis['total'], $kpis['active'], $kpis['paused'], $kpis['failures'] ) );
+		$kpis      = Eosite_Wchw_Monitor::get_kpis();
+		$analytics = Eosite_Wchw_Monitor::get_analytics_summary();
+		WP_CLI::log( sprintf( 'EOSITE HookWatch v%s | Total: %d | Active: %d | Paused/Disabled: %d | Logged Failures: %d | p95 Latency: %dms', EOSITE_WCHW_VERSION, $kpis['total'], $kpis['active'], $kpis['paused'], $kpis['failures'], $analytics['p95_latency_ms'] ) );
 	}
 
 	/**

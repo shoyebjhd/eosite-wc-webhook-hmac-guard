@@ -2,353 +2,429 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: EOSITE HookWatch Monitor for WooCommerce 2.5.0\n"
+"Project-Id-Version: EOSITE HookWatch Monitor for WooCommerce 2.6.0\n"
 "Report-Msgid-Bugs-To: https://eosite.com/open-source/\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: eosite-hookwatch-for-woocommerce\n"
 
-#: includes/class-eosite-wchw-admin.php:36
+#: includes/class-eosite-wchw-admin.php:33
+msgid "Insufficient permissions to export delivery logs."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:58
 msgid "EOSITE HookWatch — WooCommerce Webhooks"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:47
+#: includes/class-eosite-wchw-admin.php:70
 msgid "Active:"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:48
+#: includes/class-eosite-wchw-admin.php:71
 msgid "Paused:"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:49
-msgid "Logged Failures:"
+#: includes/class-eosite-wchw-admin.php:72
+msgid "Failures:"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:50
+#: includes/class-eosite-wchw-admin.php:73
+msgid "p95:"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:74
 msgid "Open HookWatch Studio"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:59
+#: includes/class-eosite-wchw-admin.php:83
 msgid "EOSITE HookWatch WC"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:60
+#: includes/class-eosite-wchw-admin.php:84
 msgid "HookWatch WC"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:75
+#: includes/class-eosite-wchw-admin.php:99
 msgid "Open Studio"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:98
+#: includes/class-eosite-wchw-admin.php:122
 msgid "HookWatch alert settings saved."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:99
+#: includes/class-eosite-wchw-admin.php:123
 msgid "Dispatching signed test delivery..."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:100
+#: includes/class-eosite-wchw-admin.php:124
 msgid "Webhook reactivated and failure counter reset."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:101
+#: includes/class-eosite-wchw-admin.php:125
 msgid "VALID — Signature matches payload & secret."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:102
+#: includes/class-eosite-wchw-admin.php:126
 msgid "INVALID — Signature mismatch."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:103
-msgid "Request failed. Please retry."
+#: includes/class-eosite-wchw-admin.php:127
+msgid "Settings JSON blueprint exported."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:128
+msgid "Settings JSON blueprint imported & applied."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:129
+msgid "Please provide valid HookWatch blueprint JSON."
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:130
-msgid "EOSITE WOOCOMMERCE INTEGRATION STUDIO"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:133
-msgid "EOSITE HookWatch Monitor for WooCommerce"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:134
-msgid "Detect silent WooCommerce webhook failures, prevent ERP/fulfillment sync blackouts, replay signed test payloads in one click, and verify HMAC-SHA256 signatures."
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:137
-msgid "Send Test Alert"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:145
-msgid "Audit Registered WooCommerce Webhooks"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:146
-msgid "Inspect status, topic, destination URL & failure counters."
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:152
-msgid "Enable Cooldown-Protected Alerts"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:153
-msgid "Route HTTP 4xx/5xx or timeout alerts to Slack, Discord, or email."
+msgid "Request failed. Please retry."
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:159
+msgid "EOSITE WOOCOMMERCE INTEGRATION STUDIO"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:162
+msgid "EOSITE HookWatch Monitor for WooCommerce"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:163
+msgid "Detect silent WooCommerce webhook failures, prevent ERP/fulfillment sync blackouts, replay signed test payloads in one click, and verify HMAC-SHA256 signatures."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:166
+msgid "Send Test Alert"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:174
+msgid "Audit Registered WooCommerce Webhooks"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:175
+msgid "Inspect status, topic, destination URL & failure counters."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:181
+msgid "Enable Cooldown-Protected Alerts"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:182
+msgid "Route HTTP 4xx/5xx or timeout alerts to Slack, Discord, or email."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:188
 msgid "Replay & Verify HMAC-SHA256 Signatures"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:160
+#: includes/class-eosite-wchw-admin.php:189
 msgid "Test endpoints with live signed deliveries and reset paused hooks."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:167
+#: includes/class-eosite-wchw-admin.php:196
 msgid "Active Webhooks"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:169
+#: includes/class-eosite-wchw-admin.php:198
 msgid "Registered in wc_webhooks table"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:172
+#: includes/class-eosite-wchw-admin.php:201
 msgid "Paused / Auto-Disabled"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:178
+#: includes/class-eosite-wchw-admin.php:207
 msgid "%d webhook(s) require attention"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:185
+#: includes/class-eosite-wchw-admin.php:214
 msgid "Logged Delivery Failures"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:191
+#: includes/class-eosite-wchw-admin.php:220
 msgid "Out of last %d captured deliveries"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:198
-msgid "Alert Cooldown"
+#: includes/class-eosite-wchw-admin.php:227
+msgid "p95 Delivery Latency"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:200
-msgid "Prevents outage alert storms"
+#: includes/class-eosite-wchw-admin.php:233
+msgid "Avg: %1$dms · Cooldown: %2$dm"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:205
+#: includes/class-eosite-wchw-admin.php:243
 msgid "Registered Webhooks"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:206
+#: includes/class-eosite-wchw-admin.php:244
 msgid "Delivery Audit Log"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:207
+#: includes/class-eosite-wchw-admin.php:245
 msgid "HMAC-SHA256 Workbench"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:208
+#: includes/class-eosite-wchw-admin.php:246
 msgid "Alert Settings"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:214
+#: includes/class-eosite-wchw-admin.php:252
 msgid "WooCommerce Webhooks & 1-Click Replay / Reactivation"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:220
+#: includes/class-eosite-wchw-admin.php:258
 msgid "ID / Name"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:221 includes/class-eosite-wchw-admin.php:276
+#: includes/class-eosite-wchw-admin.php:259 includes/class-eosite-wchw-admin.php:312 includes/class-eosite-wchw-admin.php:353
 msgid "Topic"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:222
+#: includes/class-eosite-wchw-admin.php:260
 msgid "Delivery URL"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:223
+#: includes/class-eosite-wchw-admin.php:261
 msgid "Status / Failures"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:224
+#: includes/class-eosite-wchw-admin.php:262
 msgid "Actions"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:229
+#: includes/class-eosite-wchw-admin.php:267
 msgid "No WooCommerce webhooks found. Create webhooks under WooCommerce -> Settings -> Advanced -> Webhooks."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:244
+#: includes/class-eosite-wchw-admin.php:282
 msgid "(%d fails)"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:251
+#: includes/class-eosite-wchw-admin.php:289
 msgid "Replay Signed Test"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:253
+#: includes/class-eosite-wchw-admin.php:291
 msgid "Re-enable & Reset"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:268
-msgid "Recent Webhook Delivery Log (Last 80 Events)"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:274
-msgid "UTC Time"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:275
-msgid "Webhook"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:277
-msgid "HTTP / Latency"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:278
-msgid "Outcome"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:283
-msgid "No webhook deliveries captured yet."
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:293
-msgid "DELIVERED"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:309
-msgid "HMAC-SHA256 Signer, Verifier & Live Dispatcher"
+#: includes/class-eosite-wchw-admin.php:306
+msgid "Per-Topic Failure Breakdown & p95 Latency"
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:313
-msgid "JSON Payload Body"
+msgid "Deliveries"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:317
-msgid "Webhook Signing Secret"
+#: includes/class-eosite-wchw-admin.php:314
+msgid "Failures"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:315
+msgid "Failure Rate"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:316
+msgid "p95 Latency"
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:321
-msgid "Candidate X-WC-Webhook-Signature to Verify (optional)"
+msgid "No topic metrics available yet."
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:325
-msgid "Test Destination URL (optional — only used when clicking Dispatch)"
+#: includes/class-eosite-wchw-admin.php:344
+msgid "Recent Webhook Delivery Log (Last 80 Events)"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:329
-msgid "Generate & Verify Signature"
+#: includes/class-eosite-wchw-admin.php:345
+msgid "Export CSV (RFC 4180)"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:330
-msgid "Sign & Dispatch POST"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:337
-msgid "Computed Signature & Dispatch Result"
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:339
-msgid "Matches WooCommerce core base64_encode(hash_hmac(\"sha256\", $payload, $secret, true)) specification."
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:340
-msgid "Click \"Generate & Verify Signature\" to compute X-WC-Webhook-Signature."
-msgstr ""
-
-#: includes/class-eosite-wchw-admin.php:348
-msgid "Webhook Failure Alert Channels & Cooldown"
+#: includes/class-eosite-wchw-admin.php:351
+msgid "UTC Time"
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:352
-msgid "Alert Email Address (optional)"
+msgid "Webhook"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:356
-msgid "Slack or Discord Incoming Webhook URL (optional)"
+#: includes/class-eosite-wchw-admin.php:354
+msgid "HTTP / Latency"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:355
+msgid "Outcome"
 msgstr ""
 
 #: includes/class-eosite-wchw-admin.php:360
+msgid "No webhook deliveries captured yet."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:370
+msgid "DELIVERED"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:386
+msgid "HMAC-SHA256 Signer, Verifier & Live Dispatcher"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:390
+msgid "JSON Payload Body"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:394
+msgid "Webhook Signing Secret"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:398
+msgid "Candidate X-WC-Webhook-Signature to Verify (optional)"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:402
+msgid "Test Destination URL (optional — only used when clicking Dispatch)"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:406
+msgid "Generate & Verify Signature"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:407
+msgid "Sign & Dispatch POST"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:414
+msgid "Computed Signature & Dispatch Result"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:416
+msgid "Matches WooCommerce core base64_encode(hash_hmac(\"sha256\", $payload, $secret, true)) specification."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:417
+msgid "Click \"Generate & Verify Signature\" to compute X-WC-Webhook-Signature."
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:425
+msgid "Webhook Failure Alert Channels & Cooldown"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:429
+msgid "Alert Email Address (optional)"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:433
+msgid "Slack or Discord Incoming Webhook URL (optional)"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:437
 msgid "Per-Webhook Alert Cooldown (minutes, 1–1440)"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:365
+#: includes/class-eosite-wchw-admin.php:442
 msgid "Dispatch alerts immediately when a WooCommerce webhook delivery fails"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:369
+#: includes/class-eosite-wchw-admin.php:446
 msgid "Record successful HTTP 2xx deliveries in the 80-event ring log"
 msgstr ""
 
-#: includes/class-eosite-wchw-admin.php:371
+#: includes/class-eosite-wchw-admin.php:448
 msgid "Save Alert Settings"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:213
+#: includes/class-eosite-wchw-admin.php:454
+msgid "Settings JSON Export / Import"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:460
+msgid "Mask Slack/Discord webhook URL on export (preserves existing secret on re-import)"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:463
+msgid "Export Settings JSON"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:468
+msgid "Load Blueprint JSON File or Paste JSON Below"
+msgstr ""
+
+#: includes/class-eosite-wchw-admin.php:473
+msgid "Import Settings JSON"
+msgstr ""
+
+#: includes/class-eosite-wchw-monitor.php:391
 msgid "Invalid webhook ID."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:226
+#: includes/class-eosite-wchw-monitor.php:404
 msgid "Webhook reactivated via WC_Webhook API and failure count reset."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:247
+#: includes/class-eosite-wchw-monitor.php:425
 msgid "Webhook status restored to active and failure count reset."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:254
+#: includes/class-eosite-wchw-monitor.php:432
 msgid "Unable to update webhook status."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:269
+#: includes/class-eosite-wchw-monitor.php:447
 msgid "Webhook not found or has no delivery URL."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:319
+#: includes/class-eosite-wchw-monitor.php:497
 msgid "Invalid or disallowed destination URL."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:362
+#: includes/class-eosite-wchw-monitor.php:540
 msgid "Signed delivery accepted (HTTP %1$d in %2$dms)."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:364
+#: includes/class-eosite-wchw-monitor.php:542
 msgid "Destination rejected delivery (HTTP %1$d in %2$dms)."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:486
+#: includes/class-eosite-wchw-monitor.php:664
 msgid "Alert delivered successfully."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:487
+#: includes/class-eosite-wchw-monitor.php:665
 msgid "Configure an alert email or valid Slack/Discord webhook URL first."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:535
+#: includes/class-eosite-wchw-monitor.php:713
 msgid "EOSITE HookWatch Webhook Health"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:552
+#: includes/class-eosite-wchw-monitor.php:730
 msgid "%d WooCommerce webhook(s) are paused or disabled"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:557 includes/class-eosite-wchw-monitor.php:569
+#: includes/class-eosite-wchw-monitor.php:735 includes/class-eosite-wchw-monitor.php:747
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:560
+#: includes/class-eosite-wchw-monitor.php:738
 msgid "WooCommerce automatically disables webhooks after consecutive delivery failures. Review Tools -> HookWatch WC to replay and reactivate them."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:566
+#: includes/class-eosite-wchw-monitor.php:744
 msgid "All registered WooCommerce webhooks are active"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:572
+#: includes/class-eosite-wchw-monitor.php:750
 msgid "No paused or auto-disabled WooCommerce webhooks detected."
+msgstr ""
+
+#: includes/class-eosite-wchw-rest.php:244
+msgid "Invalid JSON settings payload."
+msgstr ""
+
+#: includes/class-eosite-wchw-rest.php:249
+msgid "Payload contains no recognizable settings."
 msgstr ""

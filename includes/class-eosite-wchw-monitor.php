@@ -15,6 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Eosite_Wchw_Monitor {
 
 	/**
+	 * Sentinel used when masking webhook secrets in exported JSON blueprints.
+	 */
+	const MASKED_SECRET = '***MASKED***';
+
+	/**
 	 * Default settings.
 	 *
 	 * @return array<string, mixed>
@@ -45,10 +50,11 @@ class Eosite_Wchw_Monitor {
 	/**
 	 * Sanitize incoming settings payload.
 	 *
-	 * @param array<string, mixed> $input Raw payload.
+	 * @param array<string, mixed>      $input    Raw payload.
+	 * @param array<string, mixed>|null $existing Optional existing settings to preserve masked secrets.
 	 * @return array<string, mixed>
 	 */
-	public static function sanitize_settings( $input ) {
+	public static function sanitize_settings( $input, $existing = null ) {
 		$defaults = self::get_default_settings();
 		$in       = is_array( $input ) ? $input : array();
 		$out      = $defaults;
@@ -56,8 +62,13 @@ class Eosite_Wchw_Monitor {
 		$email              = isset( $in['alert_email'] ) ? sanitize_email( trim( (string) $in['alert_email'] ) ) : '';
 		$out['alert_email'] = is_email( $email ) ? $email : '';
 
-		$hook_raw                 = isset( $in['alert_webhook_url'] ) ? esc_url_raw( trim( (string) $in['alert_webhook_url'] ) ) : '';
-		$out['alert_webhook_url'] = ( '' !== $hook_raw && wp_http_validate_url( $hook_raw ) ) ? $hook_raw : '';
+		$raw_hook = isset( $in['alert_webhook_url'] ) ? trim( (string) $in['alert_webhook_url'] ) : '';
+		if ( self::MASKED_SECRET === $raw_hook && is_array( $existing ) && ! empty( $existing['alert_webhook_url'] ) ) {
+			$out['alert_webhook_url'] = (string) $existing['alert_webhook_url'];
+		} else {
+			$hook_raw                 = esc_url_raw( $raw_hook );
+			$out['alert_webhook_url'] = ( '' !== $hook_raw && wp_http_validate_url( $hook_raw ) ) ? $hook_raw : '';
+		}
 
 		$cd                      = isset( $in['cooldown_minutes'] ) ? absint( $in['cooldown_minutes'] ) : 15;
 		$out['cooldown_minutes'] = max( 1, min( 1440, $cd ) );
@@ -65,6 +76,173 @@ class Eosite_Wchw_Monitor {
 		$out['alert_on_failure'] = ! empty( $in['alert_on_failure'] );
 
 		return $out;
+	}
+
+	/**
+	 * Export HookWatch settings as a portable JSON-ready array.
+	 *
+	 * @param bool $mask_secrets Whether to mask alert_webhook_url when non-empty.
+	 * @return array<string, mixed>
+	 */
+	public static function export_blueprint( $mask_secrets = true ) {
+		$cfg = self::get_settings();
+		if ( $mask_secrets && ! empty( $cfg['alert_webhook_url'] ) ) {
+			$cfg['alert_webhook_url'] = self::MASKED_SECRET;
+		}
+		return array(
+			'plugin'      => 'eosite-hookwatch-for-woocommerce',
+			'version'     => EOSITE_WCHW_VERSION,
+			'exported_at' => gmdate( 'c' ),
+			'masked'      => (bool) $mask_secrets,
+			'settings'    => $cfg,
+		);
+	}
+
+	/**
+	 * Compute percentile value from an array of integer latencies.
+	 *
+	 * @param array<int, int> $values Latency values in ms.
+	 * @param float           $pct    Percentile (0..1), e.g. 0.95.
+	 * @return int
+	 */
+	private static function compute_percentile( $values, $pct = 0.95 ) {
+		if ( empty( $values ) ) {
+			return 0;
+		}
+		sort( $values, SORT_NUMERIC );
+		$count = count( $values );
+		$idx   = (int) max( 0, min( $count - 1, ceil( $pct * $count ) - 1 ) );
+		return (int) $values[ $idx ];
+	}
+
+	/**
+	 * Compute per-topic failure breakdown, average latency, and p95 latency across captured deliveries.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_analytics_summary() {
+		$log       = get_option( EOSITE_WCHW_OPT_LOG, array() );
+		$log       = is_array( $log ) ? $log : array();
+		$durations = array();
+		$by_topic  = array();
+
+		foreach ( $log as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$topic = sanitize_text_field( (string) ( $row['topic'] ?? '' ) );
+			if ( '' === $topic ) {
+				$topic = 'unknown';
+			}
+			$ms = absint( $row['duration_ms'] ?? 0 );
+			$ok = ! empty( $row['ok'] );
+
+			$durations[] = $ms;
+			if ( ! isset( $by_topic[ $topic ] ) ) {
+				$by_topic[ $topic ] = array(
+					'topic'     => $topic,
+					'total'     => 0,
+					'failures'  => 0,
+					'durations' => array(),
+				);
+			}
+			++$by_topic[ $topic ]['total'];
+			if ( ! $ok ) {
+				++$by_topic[ $topic ]['failures'];
+			}
+			$by_topic[ $topic ]['durations'][] = $ms;
+		}
+
+		$topics = array();
+		foreach ( $by_topic as $t ) {
+			$total    = (int) $t['total'];
+			$failures = (int) $t['failures'];
+			$topics[] = array(
+				'topic'        => $t['topic'],
+				'total'        => $total,
+				'failures'     => $failures,
+				'failure_rate' => $total > 0 ? round( ( $failures / $total ) * 100, 1 ) : 0.0,
+				'p95_ms'       => self::compute_percentile( $t['durations'], 0.95 ),
+			);
+		}
+
+		usort(
+			$topics,
+			static function ( $a, $b ) {
+				if ( $a['failures'] !== $b['failures'] ) {
+					return $b['failures'] <=> $a['failures'];
+				}
+				return $b['total'] <=> $a['total'];
+			}
+		);
+
+		$avg_ms = ! empty( $durations ) ? (int) round( array_sum( $durations ) / count( $durations ) ) : 0;
+
+		return array(
+			'total_logged'   => count( $durations ),
+			'avg_latency_ms' => $avg_ms,
+			'p95_latency_ms' => self::compute_percentile( $durations, 0.95 ),
+			'topics'         => $topics,
+		);
+	}
+
+	/**
+	 * Format and neutralize a single RFC 4180 CSV cell against spreadsheet formula injection.
+	 *
+	 * @param mixed $value Cell value.
+	 * @return string
+	 */
+	public static function format_csv_cell( $value ) {
+		$str = (string) $value;
+		if ( '' !== $str && in_array( $str[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+			$str = "'" . $str;
+		}
+		return '"' . str_replace( '"', '""', $str ) . '"';
+	}
+
+	/**
+	 * Build a pure in-memory RFC 4180 CSV string of captured webhook deliveries.
+	 *
+	 * @return string
+	 */
+	public static function build_delivery_log_csv() {
+		$log = get_option( EOSITE_WCHW_OPT_LOG, array() );
+		$log = is_array( $log ) ? $log : array();
+
+		$headers = array(
+			'UTC Time',
+			'Webhook ID',
+			'Name',
+			'Topic',
+			'Delivery URL',
+			'HTTP Code',
+			'Duration (ms)',
+			'Outcome',
+			'Error',
+		);
+
+		$lines   = array();
+		$lines[] = implode( ',', array_map( array( __CLASS__, 'format_csv_cell' ), $headers ) );
+
+		foreach ( $log as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$cells   = array(
+				(string) ( $row['time'] ?? '' ),
+				absint( $row['webhook_id'] ?? 0 ),
+				(string) ( $row['name'] ?? '' ),
+				(string) ( $row['topic'] ?? '' ),
+				(string) ( $row['delivery_url'] ?? '' ),
+				absint( $row['http_code'] ?? 0 ),
+				absint( $row['duration_ms'] ?? 0 ),
+				! empty( $row['ok'] ) ? 'DELIVERED' : 'FAILED',
+				(string) ( $row['error'] ?? '' ),
+			);
+			$lines[] = implode( ',', array_map( array( __CLASS__, 'format_csv_cell' ), $cells ) );
+		}
+
+		return implode( "\r\n", $lines ) . "\r\n";
 	}
 
 	/**
