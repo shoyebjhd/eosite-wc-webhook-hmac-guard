@@ -308,8 +308,9 @@ class Eosite_Wchw_Monitor {
 			return array();
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-only read of WooCommerce wc_webhooks table.
 		$rows = $wpdb->get_results(
-			"SELECT webhook_id, status, name, delivery_url, topic, failure_count, date_modified_gmt FROM `{$wpdb->prefix}wc_webhooks` ORDER BY webhook_id DESC LIMIT 100", // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			"SELECT webhook_id, status, name, delivery_url, topic, failure_count, date_modified_gmt FROM `{$wpdb->prefix}wc_webhooks` ORDER BY webhook_id DESC LIMIT 100",
 			ARRAY_A
 		);
 
@@ -359,8 +360,9 @@ class Eosite_Wchw_Monitor {
 
 		global $wpdb;
 		if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_row' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-only fallback read of WooCommerce wc_webhooks table.
 			$row = $wpdb->get_row(
-				$wpdb->prepare( "SELECT webhook_id, name, topic, delivery_url, secret, status FROM `{$wpdb->prefix}wc_webhooks` WHERE webhook_id = %d", $id ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->prepare( "SELECT webhook_id, name, topic, delivery_url, secret, status FROM `{$wpdb->prefix}wc_webhooks` WHERE webhook_id = %d", $id ),
 				ARRAY_A
 			);
 			if ( is_array( $row ) ) {

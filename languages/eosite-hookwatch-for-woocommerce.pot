@@ -357,67 +357,67 @@ msgstr ""
 msgid "Import Settings JSON"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:391
+#: includes/class-eosite-wchw-monitor.php:393
 msgid "Invalid webhook ID."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:404
+#: includes/class-eosite-wchw-monitor.php:406
 msgid "Webhook reactivated via WC_Webhook API and failure count reset."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:425
+#: includes/class-eosite-wchw-monitor.php:427
 msgid "Webhook status restored to active and failure count reset."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:432
+#: includes/class-eosite-wchw-monitor.php:434
 msgid "Unable to update webhook status."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:447
+#: includes/class-eosite-wchw-monitor.php:449
 msgid "Webhook not found or has no delivery URL."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:497
+#: includes/class-eosite-wchw-monitor.php:499
 msgid "Invalid or disallowed destination URL."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:540
+#: includes/class-eosite-wchw-monitor.php:542
 msgid "Signed delivery accepted (HTTP %1$d in %2$dms)."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:542
+#: includes/class-eosite-wchw-monitor.php:544
 msgid "Destination rejected delivery (HTTP %1$d in %2$dms)."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:664
+#: includes/class-eosite-wchw-monitor.php:666
 msgid "Alert delivered successfully."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:665
+#: includes/class-eosite-wchw-monitor.php:667
 msgid "Configure an alert email or valid Slack/Discord webhook URL first."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:713
+#: includes/class-eosite-wchw-monitor.php:715
 msgid "EOSITE HookWatch Webhook Health"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:730
+#: includes/class-eosite-wchw-monitor.php:732
 msgid "%d WooCommerce webhook(s) are paused or disabled"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:735 includes/class-eosite-wchw-monitor.php:747
+#: includes/class-eosite-wchw-monitor.php:737 includes/class-eosite-wchw-monitor.php:749
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:738
+#: includes/class-eosite-wchw-monitor.php:740
 msgid "WooCommerce automatically disables webhooks after consecutive delivery failures. Review Tools -> HookWatch WC to replay and reactivate them."
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:744
+#: includes/class-eosite-wchw-monitor.php:746
 msgid "All registered WooCommerce webhooks are active"
 msgstr ""
 
-#: includes/class-eosite-wchw-monitor.php:750
+#: includes/class-eosite-wchw-monitor.php:752
 msgid "No paused or auto-disabled WooCommerce webhooks detected."
 msgstr ""
 
