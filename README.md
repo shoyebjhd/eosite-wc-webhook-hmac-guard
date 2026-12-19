@@ -1,34 +1,69 @@
-# EOSITE HookWatch Monitor for WooCommerce
+# EOSITE Webhook Monitor for WooCommerce
 
 [![Plugin CI](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/actions/workflows/ci.yml)
 ![WordPress 6.2–7.2](https://img.shields.io/badge/WordPress-6.2%E2%80%937.2-21759b?style=flat-square)
 ![PHP 7.4–8.3](https://img.shields.io/badge/PHP-7.4%E2%80%938.3-777bb4?style=flat-square)
-![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-10b981?style=flat-square)
-![Release v2.6.0](https://img.shields.io/badge/Release-v2.6.0-6366f1?style=flat-square)
+![WooCommerce HPOS](https://img.shields.io/badge/WooCommerce-HPOS%20%26%20Blocks-059669?style=flat-square)
+![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-059669?style=flat-square)
+![Release v3.0.0](https://img.shields.io/badge/Release-v3.0.0-0f172a?style=flat-square)
 
-WooCommerce webhook failure monitor with per-topic failure breakdown, p95 latency telemetry, RFC 4180 CSV export, signed replay & HMAC workbench.
+**All-in-one WooCommerce webhook reliability console** featuring Action Scheduler exponential-backoff retries, transient vs. fatal error classification, HPOS-safe order state mismatch guard, missed-order tracking & replay, pre-failure & auto-recovery alerts across **Telegram / Slack / Discord / Email**, and an interactive **HMAC-SHA256 Workbench** with PHP, Node.js, and Python receiver snippets.
 
-- **Direct WordPress Install ZIP (v2.6.0):** [eosite-hookwatch-for-woocommerce.zip](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-hookwatch-for-woocommerce.zip)
-- **Try Live in Browser (WordPress Playground):** [Launch Interactive Demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/shoyebjhd/eosite-wc-webhook-hmac-guard/main/.wordpress-org/blueprints/blueprint.json)
-- **EOSITE Open-Source Hub & Companion Tools:** [https://eosite.com/open-source/#eosite-hookwatch-for-woocommerce](https://eosite.com/open-source/#eosite-hookwatch-for-woocommerce)
-- **Plugin Slug / Text Domain:** `eosite-hookwatch-for-woocommerce`
+- **Direct WordPress Install ZIP (v3.0.0):** [`eosite-webhook-monitor-for-woocommerce.zip`](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-webhook-monitor-for-woocommerce.zip)
+- **Plugin Slug / Text Domain:** `eosite-webhook-monitor-for-woocommerce`
 - **Author:** [Abdullah Al Shoyeb](https://eosite.com/about/) (`@abdullahalshoyeb` / `@shoyebjhd`)
 
-## Highlights in v2.6.0
+---
 
-- In-Memory RFC 4180 CSV Delivery Log Export with spreadsheet formula neutralization, Per-Topic Failure & p95 Latency Telemetry, and JSON Blueprints
-- WP Dashboard Status Widget, 80-event ring log, 1-click `WC_Webhook` reactivation, Replay Test, and HMAC-SHA256 workbench
-- GitHub Actions PHP 7.4–8.3 CI + CORS-safe WordPress Playground (`git:directory`) live demo blueprint
-- WordPress 7.2 + PHP 8.3 verified: 0 PCP errors, 0 warnings
+## Why EOSITE Webhook Monitor for WooCommerce?
 
-## Quick Installation
+| Capability | EOSITE Webhook Monitor | Webhook Recovery | Hookvigil | WebhookX |
+| :--- | :---: | :---: | :---: | :---: |
+| **Action Scheduler Exponential Backoff Retries** | Built-In | Built-In | — | — |
+| **Transient vs. Fatal Error Classifier** | Built-In | Built-In | — | — |
+| **Order State Mismatch Guard (HPOS-Safe)** | Built-In | Built-In | — | — |
+| **`X-Idempotency-Key` Header on Retries/Replays** | Built-In | Built-In | — | — |
+| **Pre-Failure Early Warning + Auto-Recovery Alerts** | Built-In | — | Warning Only | — |
+| **Telegram + Slack + Discord + Email Alerts** | All 4 | — | Email / TG / Slack | — |
+| **Missed Orders Tracker, Masked CSV & 2-Step Replay** | Built-In | Replay | Missed CSV | Manual |
+| **150-Event Log + Redacted Response Snippet Drawer** | Built-In | Log | — | Full Log |
+| **HMAC-SHA256 Workbench + PHP/Node/Python Snippets** | Built-In | — | — | — |
+| **Bulk Actions, WP-CLI & WordPress 6.9+ Abilities API** | Built-In | Bulk | — | — |
+| **Zero Custom DB Tables** | Yes | Custom Table | — | Custom Table |
 
-1. Download the ready-to-install ZIP from the [Latest Release](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-hookwatch-for-woocommerce.zip).
-2. In your WordPress Admin, open **Plugins -> Add New -> Upload Plugin**.
-3. Upload `eosite-hookwatch-for-woocommerce.zip`, click **Install Now**, and activate.
+---
 
-For full documentation, FAQs, WP-CLI commands, and External Services disclosures, see [`readme.txt`](./readme.txt).
+## Screenshots
+
+### 1. Webhooks & Queue Console
+![Webhooks & Queue Console](.wordpress-org/screenshot-1.png)
+
+### 2. Delivery Audit Log, Per-Topic p95 & Redacted Inspection Drawer
+![Delivery Audit Log](.wordpress-org/screenshot-2.png)
+
+### 3. Missed Orders Tracker (HPOS-Safe) & Real Order Replay
+![Missed Orders Tracker](.wordpress-org/screenshot-3.png)
+
+### 4. HMAC-SHA256 Workbench & Receiver Code Snippets
+![HMAC-SHA256 Workbench](.wordpress-org/screenshot-4.png)
+
+### 5. Alerts & Retries (Action Scheduler Backoff, Telegram, Slack, Discord & Email)
+![Alerts & Retries](.wordpress-org/screenshot-5.png)
+
+---
+
+## WP-CLI Reference
+
+```bash
+wp eosite-wcm status
+wp eosite-wcm reenable <webhook_id>
+wp eosite-wcm replay <webhook_id>
+wp eosite-wcm replay-order <webhook_id> <order_id>
+wp eosite-wcm retry-failed
+wp eosite-wcm missed-orders [--webhook=<id>] [--hours=72]
+wp eosite-wcm clear-log
+```
 
 ## License
 
-Licensed under the [GNU General Public License v2 or later](https://www.gnu.org/licenses/gpl-2.0.html).
+GPLv2 or later — see [LICENSE](LICENSE).

@@ -35,8 +35,8 @@ jobs:
         run: |
           find . -maxdepth 3 -name "*.js" -not -path "./.git/*" -print0 | xargs -0 -r -n1 node --check
           python3 - <<'PY'
-          import pathlib, re, sys
-          slug = "eosite-hookwatch-for-woocommerce"
+          import pathlib, re
+          slug = "eosite-webhook-monitor-for-woocommerce"
           main = pathlib.Path(f"{slug}.php").read_text(encoding="utf-8")
           readme = pathlib.Path("readme.txt").read_text(encoding="utf-8")
           ver = re.search(r"Version:\s*(.+)", main).group(1).strip()
@@ -47,12 +47,12 @@ jobs:
               if ".git" in p.parts:
                   continue
               s = p.read_text(encoding="utf-8")
-              for bad in [r"\beval\s*\(", r"\bwp_remote_(?:get|post|head|request)\s*\(", r"\bfile_put_contents\s*\(", r"\bfopen\s*\("]:
+              assert "hookwatch" not in s.lower(), f"Forbidden trademark term in {p}"
+              for bad in [r"\beval\s*\(", r"\bwp_remote_(?:get|post|head|request)\s*\(", r"\bfile_put_contents\s*\(", r"\bfopen\s*\(", r"\bWP_CONTENT_DIR\b", r"(?<!->)(?<!::)\brename\s*\("]:
                   assert not re.search(bad, s), f"Forbidden {bad} in {p}"
           for p in pathlib.Path(".").rglob("*.js"):
               if ".git" in p.parts:
                   continue
-              s = p.read_text(encoding="utf-8")
-              assert ".innerHTML" not in s, f"Forbidden .innerHTML in {p}"
+              assert ".innerHTML" not in p.read_text(encoding="utf-8"), f"Forbidden .innerHTML in {p}"
           print(f"CI GUARDRAILS PASSED: {slug} v{ver}")
           PY

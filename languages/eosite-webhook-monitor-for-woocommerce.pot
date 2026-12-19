@@ -1,0 +1,50 @@
+# Copyright (C) 2026 Abdullah Al Shoyeb
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: EOSITE Webhook Monitor for WooCommerce 3.0.0\n"
+"Report-Msgid-Bugs-To: https://eosite.com/open-source/\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: eosite-webhook-monitor-for-woocommerce\n"
+
+#: includes/class-eosite-wcm-admin.php
+msgid "EOSITE Webhook Monitor for WooCommerce"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "Webhook Monitor"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "Webhooks & Queue"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "Delivery Log"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "Missed Orders"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "HMAC Workbench"
+msgstr ""
+
+#: includes/class-eosite-wcm-admin.php
+msgid "Alerts & Retries"
+msgstr ""
+
+#: includes/class-eosite-wcm-health.php
+msgid "WooCommerce Webhook Monitoring"
+msgstr ""
+
+#: includes/class-eosite-wcm-monitor.php
+msgid "Webhook reactivated via WC_Webhook API and failure counter reset."
+msgstr ""
+
+#: includes/class-eosite-wcm-monitor.php
+msgid "Alert delivered successfully."
+msgstr ""

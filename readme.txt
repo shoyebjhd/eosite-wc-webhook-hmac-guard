@@ -1,118 +1,105 @@
-=== EOSITE HookWatch Monitor for WooCommerce ===
+=== EOSITE Webhook Monitor for WooCommerce ===
 Contributors: abdullahalshoyeb
-Tags: woocommerce, webhooks, hmac, webhook monitor, integration
+Tags: woocommerce, webhooks, webhook retry, hmac, action scheduler
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WooCommerce webhook failure monitor with Dashboard widget, delivery log, 1-click WC_Webhook reactivation, signed replay & HMAC-SHA256 workbench.
+WooCommerce webhook monitor with Action Scheduler retries, error classifier, missed order replay, Telegram/Slack/Discord alerts & HMAC-SHA256 tools.
 
 == Description ==
 
-**EOSITE HookWatch Monitor for WooCommerce** eliminates silent ERP, CRM, warehouse 3PL, and accounting fulfillment blackouts caused when WooCommerce silently pauses webhooks after 5 consecutive delivery failures.
+**EOSITE Webhook Monitor for WooCommerce** eliminates silent ERP, CRM, 3PL warehouse, and accounting fulfillment blackouts caused when WooCommerce drops failed requests or automatically disables webhooks after 5 consecutive failures.
 
-By default, WooCommerce never emails or alerts store managers when a third-party receiver times out and flips a webhook to `disabled`. HookWatch hooks directly into `woocommerce_webhook_delivery`, logs every delivery outcome with topic and latency, alerts your engineering channel immediately (with anti-flood cooldowns), shows live webhook status on the WP-Admin Dashboard, and gives you 1-click `WC_Webhook` reactivation plus a built-in **HMAC-SHA256 Signature Workbench**.
+By combining automated **Action Scheduler exponential-backoff retries**, a **transient vs. fatal error classifier**, **order state mismatch protection**, **missed-order tracking & CSV export**, **pre-failure & auto-recovery alerts**, **Telegram / Slack / Discord / email channels**, and an interactive **HMAC-SHA256 Signature Workbench** in one lightweight GPLv2 plugin, it delivers end-to-end WooCommerce webhook reliability with zero custom database tables and zero frontend bloat.
 
-### Ideal Use Cases
+### What Makes EOSITE Webhook Monitor Stand Out
 
-* **ERP, 3PL & Warehouse Order Sync:** Detect failed `order.created` or `order.updated` deliveries within seconds instead of discovering missing fulfillment batches days later.
-* **CRM, Marketing & Automation Pipelines:** Monitor integrations with external automation hubs, verify `X-WC-Webhook-Signature` HMAC headers during endpoint development, and replay signed test payloads safely.
-* **WooCommerce Agencies & DevOps Teams:** Monitor paused webhooks across client stores via **Tools -> Site Health**, the WP-Admin Dashboard widget, or WP-CLI automation (`wp eosite-wchw status`).
-* **Debugging Staging vs. Production Webhooks:** Generate and verify WooCommerce-compatible `base64_encode(hash_hmac('sha256', $payload, $secret, true))` signatures using constant-time `hash_equals()` without exposing production webhook secrets in browser JavaScript.
-
-### Key Capabilities
-
-* **Per-Topic Failure Breakdown, p95 Latency & RFC 4180 CSV Export (New in 2.6.0):** Inspect per-topic failure rates and p95 latency across captured deliveries right inside the Studio and Dashboard widget, and download a formula-injection-safe RFC 4180 CSV delivery audit log (`admin_post_eosite_wchw_export_csv`).
-* **Settings JSON Export / Import (New in 2.6.0):** Export HookWatch alert configurations as JSON (with optional webhook secret masking) and import cleanly across stores without losing existing secrets.
-* **WP-Admin Dashboard Webhook Status Widget:** View active vs. paused/disabled WooCommerce webhooks, failure counts, and p95 delivery latency immediately on the WordPress Dashboard (`EOSITE HookWatch WC Status`).
-* **80-Entry Real-Time Webhook Delivery Ring Log:** Records recent `woocommerce_webhook_delivery` events including Webhook ID, Name, Topic (`order.created`, `product.updated`, `customer.created`), Delivery URL, HTTP status code, latency in ms, and error strings—bounded cleanly in a ring buffer so your database never bloats.
-* **1-Click `WC_Webhook` Reactivation & Signed Test Replay:** Reactivate paused or auto-disabled webhooks using WooCommerce's native `WC_Webhook` API (resetting failure counters cleanly to `0`), or click **Replay Signed Test** to dispatch a server-signed `X-WC-Webhook-Signature` ping to verify the downstream receiver is back online before re-enabling.
-* **Interactive HMAC-SHA256 Signature Workbench:** Compute exact WooCommerce `X-WC-Webhook-Signature` headers, verify incoming webhook signatures with timing-safe `hash_equals()`, or dispatch signed JSON test payloads via `wp_safe_remote_post()` + `wp_http_validate_url()`.
-* **Cooldown-Protected Slack, Discord & Email Alerts:** Automatically formats Discord (`content`) vs. Slack (`text`) incoming webhook payloads and applies per-webhook cooldown windows (`5–1440` minutes) to prevent alert storms during upstream receiver outages.
-* **HPOS, Checkout Blocks, Site Health & WP-CLI:** Declares `custom_order_tables` and `cart_checkout_blocks` compatibility, uses `Requires Plugins: woocommerce`, surfaces paused webhooks in **Tools -> Site Health**, and ships with full WP-CLI tooling.
+* **Automated Action Scheduler Retry Queue (Exponential Backoff):** Intercepts transient failures (timeouts, `408`, `425`, `429`, `5xx`) and schedules background retries via WooCommerce's native Action Scheduler (`2m -> 10m -> 30m -> 60m -> 120m` backoff, configurable 1–5 attempts), with clean WP-Cron fallback.
+* **Transient vs. Fatal Error Classifier:** Automatically distinguishes retryable network/server glitches from fatal errors (`400`, `401`, `403`, `404`, `405`, `410`, `422`, TLS/SSL certificate failures) so retry queues never thrash on broken endpoints.
+* **Order State Mismatch Guard (HPOS-Safe):** Optional `wc_get_order()` check before dispatching queued `order.*` retries—automatically skips stale payloads if an order was cancelled, refunded, failed, or deleted while waiting in the queue.
+* **Deterministic `X-Idempotency-Key` Header:** Attaches a consistent idempotency key (`wcm-<webhook_id>-<delivery_id>`) across retries and manual replays so downstream receivers can safely reject duplicate deliveries.
+* **Pre-Failure Early Warning & Auto-Recovery Alerts:** Configure a consecutive failure streak threshold (e.g., alert at failure #3 *before* WooCommerce disables the webhook at #5), cooldown windows (`1–1440` minutes), and automatic **RESOLVED** alerts once delivery recovers.
+* **Missed Orders Tracker (HPOS-Safe), Masked CSV & 1-Click Replay:** Scans orders updated since a webhook's last successful delivery (or 24h / 72h / 7-day lookback) with masked customer emails (`j***@example.com`), RFC 4180 CSV export, and two-step confirmed real order resend via `WC_Webhook::deliver()`.
+* **Telegram, Slack, Discord & Email Alerts:** Built-in support for Telegram Bot API, Slack incoming webhooks, Discord incoming webhooks, and WordPress `wp_mail()`—with automatic credential masking (`***MASKED***`) on the admin screen and exported JSON blueprints.
+* **150-Entry Delivery Audit Log with Response Snippets:** Records HTTP status, latency, retry attempt #, error class, `delivery_id`, `resource_id`, `idempotency_key`, and a redacted 512-byte response body snippet—complete with live search/filtering, inspection drawer, per-topic p95 latency breakdown, and formula-injection-safe RFC 4180 CSV export.
+* **Bulk Actions & Zero-Reload Console:** Bulk **Test Ping**, **Re-enable & Reset**, and **Retry Failing Hooks** right inside **Tools -> Webhook Monitor**, with full ARIA keyboard tab navigation and zero page reloads.
+* **HMAC-SHA256 Workbench + Receiver Code Snippets:** Sign payloads, verify incoming `X-WC-Webhook-Signature` headers using constant-time `hash_equals()`, dispatch signed test POST requests, and copy ready-to-use verification snippets for **PHP**, **Node.js**, and **Python**.
+* **Site Health, Dashboard Widget, WP-CLI & WordPress 6.9+ Abilities API:** Surfaces paused hooks and fatal errors under **Tools -> Site Health**, displays a compact status widget on the WP-Admin Dashboard, ships 7 `wp eosite-wcm` CLI commands, and registers 4 permission-checked Abilities under `eosite-woocommerce-webhooks`.
 
 ### WP-CLI & REST API Reference
 
-Audit, replay, or re-enable disabled WooCommerce webhooks directly from SSH:
+`wp eosite-wcm status`
+`wp eosite-wcm reenable <webhook_id>`
+`wp eosite-wcm replay <webhook_id>`
+`wp eosite-wcm replay-order <webhook_id> <order_id>`
+`wp eosite-wcm retry-failed`
+`wp eosite-wcm missed-orders [--webhook=<id>] [--hours=72]`
+`wp eosite-wcm clear-log`
 
-`wp eosite-wchw status`
-`wp eosite-wchw replay 12`
-`wp eosite-wchw reenable 12`
-
-Authenticated admin REST endpoints live under `eosite-wchw/v1` (`/settings`, `/reenable`, `/replay`, `/hmac`, `/test-alert`, `/export-settings`, `/import-settings`).
+Authenticated admin/shop-manager REST endpoints (`manage_woocommerce` or `manage_options`) live under `/wp-json/eosite-wcm/v1/`: `/settings`, `/reenable`, `/replay`, `/replay-order`, `/bulk`, `/missed-orders`, `/hmac`, `/test-alert`, `/clear-log`, `/export-settings`, and `/import-settings`.
 
 == External services ==
 
-HookWatch transmits outbound HTTP requests via `wp_safe_remote_post()` **only** in the following user-initiated or user-configured cases:
+This plugin makes outbound HTTP requests via `wp_safe_remote_post()` (validated with `wp_http_validate_url()`) **only** when configured or triggered by a store manager or administrator:
 
-1. **Optional Slack or Discord Alert Webhooks:** If an administrator configures an alert webhook URL in **Tools -> HookWatch WC -> Alert Settings**, HookWatch sends a short text summary (site hostname, webhook ID/name, topic, HTTP error, and latency—no customer PII or order payloads) whenever a WooCommerce webhook delivery fails or when clicking **Send Test Alert**. Policies: [Slack Privacy Policy](https://slack.com/trust/privacy/privacy-policy) / [Discord Privacy Policy](https://discord.com/privacy).
-2. **Manual Replay & HMAC Workbench Test Dispatch:** When an administrator explicitly clicks **Replay Signed Test** or **Sign & Dispatch POST**, HookWatch sends a signed synthetic JSON test event to the selected registered WooCommerce webhook URL or the manually entered test destination URL.
+1. **Slack or Discord Incoming Webhooks (Optional):** Sends a concise failure, recovery, or test text summary (site hostname, webhook ID/name, topic, HTTP error, classification, latency, and streak—no customer PII or order bodies). Policies: [Slack Privacy Policy](https://slack.com/trust/privacy/privacy-policy) / [Discord Privacy Policy](https://discord.com/privacy).
+2. **Telegram Bot API (Optional):** When an administrator configures a Telegram Bot Token and Chat ID, alerts are posted to `https://api.telegram.org/bot<token>/sendMessage` with the same concise non-PII status summary. Policy: [Telegram Privacy Policy](https://telegram.org/privacy).
+3. **Action Scheduler Retries, Manual Replay & HMAC Dispatcher:** Sends signed payloads strictly to the store's own configured WooCommerce webhook delivery URLs or a destination URL entered manually inside the HMAC Workbench.
 
 == Installation ==
 
 1. Ensure **WooCommerce** is installed and active.
-2. Upload the `eosite-hookwatch-for-woocommerce` folder to `/wp-content/plugins/` or install the ZIP via **Plugins -> Add New -> Upload Plugin**.
-3. Activate and open **Tools -> HookWatch WC** (or review the **EOSITE HookWatch WC Status** widget on your WP Dashboard).
-4. Configure your cooldown-protected Slack, Discord, or email failure alerts under **Alert Settings** and click **Send Test Alert** to verify delivery.
+2. Upload `eosite-webhook-monitor-for-woocommerce` to `/wp-content/plugins/` or install the ZIP via **Plugins -> Add New -> Upload Plugin**.
+3. Activate and open **Tools -> Webhook Monitor**.
+4. Configure your retry queue, pre-failure threshold, and Email / Slack / Discord / Telegram alert channels under **Alerts & Retries**, then click **Send Test Alert**.
 
 == Frequently Asked Questions ==
 
-= Why does WooCommerce disable my webhooks silently? =
-By default, WooCommerce automatically changes a webhook's status to `disabled` after 5 consecutive failed deliveries (HTTP non-2xx or timeout) without alerting administrators. HookWatch intercepts delivery failures immediately, notifies your team, and lets you replay a test ping and reactivate the webhook in one click.
+= Does this plugin create custom database tables? =
+No. Delivery logs are bounded cleanly to a 150-entry non-autoloaded option (`autoload = false`), and background retries use WooCommerce's built-in Action Scheduler. Uninstalling deletes all options, cooldown/streak transients, and scheduled jobs completely.
 
-= Does HookWatch ever expose my WooCommerce webhook secrets in browser JavaScript? =
-No. When you click **Replay Signed Test**, HookWatch loads the stored webhook secret strictly inside server-side PHP, computes the HMAC-SHA256 signature on the server, and never transmits stored secrets into admin HTML or browser JavaScript.
+= Are my WooCommerce webhook secrets or Telegram bot tokens exposed in browser HTML/JS? =
+No. Stored WooCommerce webhook secrets are loaded strictly inside server-side PHP during test signing. Saved Slack/Discord alert URLs and Telegram bot tokens are masked as `***MASKED***` in admin HTML, REST responses, and exported JSON blueprints.
 
-= How does alert cooldown protection work? =
-If a downstream ERP or CRM goes down for 20 minutes while orders arrive, HookWatch caches a per-webhook transient lock for your configured cooldown period (e.g., 15 minutes) so you get one clean actionable alert instead of hundreds of duplicate notifications.
+= What is the difference between "Test Ping" and "Resend Order"? =
+**Test Ping** sends a harmless synthetic JSON event (`"eosite_wcm_test": true`) signed with the webhook's real secret to verify connectivity safely. **Resend Order** (inside the **Missed Orders** tab, protected by a 2-step confirmation) dispatches the real WooCommerce order payload via `WC_Webhook::deliver()` with an `X-Idempotency-Key` header.
 
-= Does HookWatch modify customer order data or resend real orders automatically? =
-No. **Replay Signed Test** sends a harmless, clearly labeled synthetic test JSON payload (`"eosite_hookwatch_test": true`) signed with your webhook's real secret so you can verify connectivity safely without creating duplicate ERP orders.
+= What happens if an order is cancelled while a webhook retry is queued? =
+With **Order State Mismatch Guard** enabled (default: on), the retry worker checks the live order status via `wc_get_order()`. If the order was deleted or moved to `cancelled`, `refunded`, `failed`, or `trash`, the stale retry is skipped and logged as `SKIPPED`.
 
-= Is HookWatch compatible with WooCommerce HPOS and Cart/Checkout Blocks? =
-Yes. HookWatch declares full compatibility with `custom_order_tables` (HPOS) and `cart_checkout_blocks`.
-
-= How large can the delivery log grow in `wp_options`? =
-HookWatch stores deliveries in a fixed 80-entry ring buffer with `autoload = false`, so it never bloats your `wp_options` autoload memory or database tables.
-
-= Does HookWatch load any scripts or styles on the storefront? =
-Never. All Studio assets enqueue strictly on `tools_page_eosite-hookwatch-for-woocommerce` inside WP-Admin.
-
-= What happens when I uninstall HookWatch? =
-Uninstalling removes all `eosite_wchw_*` options and cooldown transients cleanly with zero database leftovers.
+= Does this plugin work with WooCommerce HPOS and Cart/Checkout Blocks? =
+Yes. It declares full compatibility with `custom_order_tables` (HPOS) and `cart_checkout_blocks`, and uses `wc_get_orders()` / `wc_get_order()` exclusively.
 
 == Screenshots ==
 
-1. EOSITE HookWatch Studio showing active/paused webhook KPIs and 1-click Replay Signed Test & Re-enable actions.
-2. Recent WooCommerce Webhook Delivery Log capturing topics, HTTP status codes, and delivery latency.
-3. Interactive HMAC-SHA256 Signer, Verifier & Signed Payload Dispatcher Workbench.
-4. Cooldown-protected Slack, Discord, and email failure alert configuration.
+1. Webhooks & Queue console with KPI cards, Action Scheduler retry queue, error breakdown, bulk actions, and 1-click Test Ping / Re-enable.
+2. Delivery Audit Log with per-topic p95 latency, transient vs. fatal breakdown, live search/filter, CSV export, and redacted inspection drawer.
+3. Missed Orders HPOS-safe tracker with masked customer emails, lookback windows, RFC 4180 CSV export, and 2-step real order resend.
+4. Interactive HMAC-SHA256 Signer, Verifier, Dispatcher, and copy-ready PHP / Node.js / Python receiver verification snippets.
+5. Alerts & Retries settings with exponential backoff, Order State Guard, pre-failure threshold, Telegram/Slack/Discord/Email channels, and JSON blueprints.
 
 == Changelog ==
 
+= 3.0.0 =
+* Renamed cleanly to **EOSITE Webhook Monitor for WooCommerce** (`eosite-webhook-monitor-for-woocommerce`).
+* Added **Action Scheduler Exponential-Backoff Retry Queue** (`2m -> 10m -> 30m -> 60m -> 120m`) with WP-Cron fallback and pending retry counter.
+* Added **Transient vs. Fatal Error Classifier** (`ok`, `transient`, `fatal`) and deterministic **`X-Idempotency-Key`** headers across retries and replays.
+* Added **Order State Mismatch Guard** (`wc_get_order()`) to skip stale order webhook retries when orders are deleted/cancelled/refunded/failed.
+* Added **Pre-Failure Early Warning Threshold** (alert at streak #1–#5 before WooCommerce disables the hook) and automatic **RESOLVED / Recovery** alerts.
+* Added **Missed Orders HPOS-Safe Tracker**, masked customer emails, RFC 4180 CSV export, and 2-step confirmed **Real Order Replay** via `WC_Webhook::deliver()`.
+* Added **Telegram Bot API** alert channel alongside Slack, Discord, and Email with automatic `***MASKED***` credential protection in UI, REST, and JSON blueprints.
+* Expanded delivery log to **150 events** with secret-redacted 512-byte response body snippets, live search/filtering, inspection drawer, and zero-reload table refresh.
+* Added **Bulk Actions** (`Bulk Test Ping`, `Bulk Re-enable`, `Retry Failing Hooks`), **HMAC-SHA256 PHP/Node.js/Python receiver snippets**, **Site Health Debug Info**, **WordPress 6.9+ Abilities API** (4 abilities under `eosite-woocommerce-webhooks`), and 4 new WP-CLI commands.
+* Redesigned admin console with high-contrast slate/emerald/amber/crimson telemetry styling, `tabular-nums`, `:focus-visible`, `prefers-reduced-motion`, full ARIA keyboard tabs, and complete `uninstall.php` transient cleanup.
+
 = 2.6.0 =
-* Added pure in-memory RFC 4180 CSV Delivery Log Export (`admin_post_eosite_wchw_export_csv`) with spreadsheet formula-injection neutralization (`'`).
-* Added per-topic failure breakdown and p95 delivery latency metrics to the Studio UI, Dashboard widget, REST `/settings`, and `wp eosite-wchw status`.
-* Added Settings JSON Export/Import (`GET /eosite-wchw/v1/export-settings` & `POST /eosite-wchw/v1/import-settings`) plus Studio UI with optional webhook masking.
-
-= 2.5.0 =
-* Added **EOSITE HookWatch WC Status** WP-Admin Dashboard Widget (`wp_dashboard_setup`) displaying active vs. paused webhook counts and recent delivery failures at a glance.
-* Expanded WordPress.org SEO documentation, WP-CLI reference, and FAQs; verified full WordPress 7.1 + PHP 8.3 Plugin Check compliance.
-
-= 2.4.0 =
-* Re-architected as modular **EOSITE HookWatch Monitor for WooCommerce** (`eosite-hookwatch-for-woocommerce`) with unified `eosite_wchw_` prefixing, `Requires Plugins: woocommerce` header, and REST API (`eosite-wchw/v1`).
-* Fixed visible stray translator comment markup in admin KPI templates, added topic & delivery URL tracking, 1-click signed test replay, `WC_Webhook` API reactivation, dual Slack/Discord alert payloads with per-webhook cooldown, and `wp_safe_remote_post()` + `wp_http_validate_url()` hardening.
-
-= 2.3.0 =
-* Initial webhook delivery audit ring log, HMAC-SHA256 signature helper, and Site Health check.
+* Added RFC 4180 CSV delivery log export, per-topic failure breakdown, p95 latency, and JSON settings export/import.
 
 == Upgrade Notice ==
 
-= 2.6.0 =
-Adds RFC 4180 CSV delivery log export, per-topic failure breakdown & p95 latency analytics, plus JSON Settings Export/Import.
-
-= 2.5.0 =
-Adds the EOSITE HookWatch WC Status WP-Admin Dashboard Widget for instant visibility into paused WooCommerce webhooks plus full WordPress 7.1 compatibility.
+= 3.0.0 =
+Major release adding Action Scheduler auto-retries, transient/fatal error classification, Order State Guard, Missed Orders tracker & real order replay, Telegram alerts, response snippet inspection drawer, HMAC code snippets, bulk actions, and WordPress 6.9+ Abilities API support.

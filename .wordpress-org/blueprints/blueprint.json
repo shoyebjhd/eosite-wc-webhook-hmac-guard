@@ -1,16 +1,10 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/wp-admin/tools.php?page=eosite-hookwatch-for-woocommerce",
+  "landingPage": "/wp-admin/tools.php?page=eosite-webhook-monitor-for-woocommerce",
   "login": true,
   "preferredVersions": {
     "php": "8.3",
     "wp": "latest"
-  },
-  "phpExtensionBundles": [
-    "kitchen-sink"
-  ],
-  "features": {
-    "networking": true
   },
   "steps": [
     {
