@@ -9,7 +9,8 @@
 
 **All-in-one WooCommerce webhook reliability console** featuring Action Scheduler exponential-backoff retries, transient vs. fatal error classification, HPOS-safe order state mismatch guard, missed-order tracking & replay, pre-failure & auto-recovery alerts across **Telegram / Slack / Discord / Email**, and an interactive **HMAC-SHA256 Workbench** with PHP, Node.js, and Python receiver snippets.
 
-- **Direct WordPress Install ZIP (v3.0.0):** [`eosite-webhook-monitor-for-woocommerce.zip`](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-webhook-monitor-for-woocommerce.zip)
+- **WordPress.org Plugin Directory:** [`wordpress.org/plugins/eosite-webhook-monitor-for-woocommerce`](https://wordpress.org/plugins/eosite-webhook-monitor-for-woocommerce/)
+- **Direct WordPress.org Install ZIP (v3.0.0):** [`eosite-webhook-monitor-for-woocommerce.latest-stable.zip`](https://downloads.wordpress.org/plugin/eosite-webhook-monitor-for-woocommerce.latest-stable.zip) ([GitHub Release](https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard/releases/latest/download/eosite-webhook-monitor-for-woocommerce.zip))
 - **Plugin Slug / Text Domain:** `eosite-webhook-monitor-for-woocommerce`
 - **Author:** [Abdullah Al Shoyeb](https://eosite.com/about/) (`@abdullahalshoyeb` / `@shoyebjhd`)
 
