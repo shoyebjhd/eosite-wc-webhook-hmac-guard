@@ -20,10 +20,8 @@
     {
       "step": "installPlugin",
       "pluginData": {
-        "resource": "git:directory",
-        "url": "https://github.com/shoyebjhd/eosite-wc-webhook-hmac-guard",
-        "ref": "main",
-        "path": "/"
+        "resource": "wordpress.org/plugins",
+        "slug": "eosite-webhook-monitor-for-woocommerce"
       },
       "options": {
         "activate": true
